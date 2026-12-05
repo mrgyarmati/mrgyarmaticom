@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { AdPlacement } from '@/components/Ads'
 import { PostGrid, projectFacts, projectStatus } from '@/components/cards'
 import { Icon } from '@/components/Icons'
 import { MediaImage } from '@/components/MediaImage'
@@ -106,6 +107,8 @@ export default async function HomePage() {
           <PostGrid posts={latest.docs} />
         </section>
       )}
+
+      <AdPlacement place="home" className="wrap" />
 
       {/* Featured project */}
       {featured && (

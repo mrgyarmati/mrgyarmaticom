@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { getCategories } from '@/lib/queries'
 
+import { AdPlacement } from './Ads'
 import { FeaturedPostCard, PostGrid, type PostSummary } from './cards'
 import { buttonClass, Chip, PageHeader } from './ui'
 
@@ -81,6 +82,8 @@ export async function BlogIndex({ eyebrow, title, intro, posts, basePath, active
         {lead && <FeaturedPostCard post={lead} />}
         {rest.length > 0 && <PostGrid posts={rest} />}
       </div>
+
+      <AdPlacement place="blog" className="wrap" />
 
       {totalPages > 1 && (
         <nav aria-label="Pagination" className="wrap flex items-center justify-between gap-4 pb-20 md:pb-24">

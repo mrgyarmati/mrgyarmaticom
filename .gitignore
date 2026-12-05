@@ -51,3 +51,7 @@ node_modules/
 
 # local database dumps and editor state
 *.dump
+
+# Private deployment notes and filled-in env files (contain credentials)
+docs/Deploy.md
+*.vercel.env
