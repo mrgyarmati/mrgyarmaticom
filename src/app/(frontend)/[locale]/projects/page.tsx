@@ -12,7 +12,12 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = toLocale((await params).locale)
   const dict = getDictionary(locale).projects
-  return pageMetadata({ locale, title: dict.metaTitle, description: dict.intro, path: '/projects' })
+  return pageMetadata({
+    locale,
+    title: dict.metaTitle,
+    description: dict.metaDescription,
+    path: '/projects',
+  })
 }
 
 export default async function ProjectsPage({ params }: Props) {
@@ -20,13 +25,12 @@ export default async function ProjectsPage({ params }: Props) {
   const dict = getDictionary(locale).projects
   const projects = await getProjects(locale)
   const counts = await Promise.all(projects.map((p) => countProjectPosts(p.id)))
-  const inProgress = projects.filter((p) => p.stage === 'in-development').length
 
   return (
     <>
       <PageHeader
         eyebrow={dict.eyebrow}
-        title={inProgress === 1 ? dict.titleOne : dict.titleMany}
+        title={dict.title}
         intro={dict.intro}
       />
       <div className="wrap space-y-7 pb-20 md:pb-28">

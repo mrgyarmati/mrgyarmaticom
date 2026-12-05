@@ -7,6 +7,7 @@ import { socialLabels } from '@/components/SiteChrome'
 import { ButtonLink, Chip, SmartLink } from '@/components/ui'
 import { toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { siteDefaults } from '@/i18n/site-defaults'
 import { populated } from '@/lib/content'
 import { serverUrl } from '@/lib/preview'
 import { getSiteSettings } from '@/lib/queries'
@@ -17,13 +18,10 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = toLocale((await params).locale)
   const dict = getDictionary(locale).about
-  const settings = await getSiteSettings(locale)
   return pageMetadata({
     locale,
     title: dict.metaTitle,
-    description: [dict.metaDescription(settings.authorName), settings.description]
-      .filter(Boolean)
-      .join(' — '),
+    description: dict.metaDescription,
     path: '/about',
   })
 }
@@ -58,7 +56,11 @@ export default async function AboutPage({ params }: Props) {
           {about.bio ? (
             <RichText data={about.bio} locale={locale} />
           ) : (
-            <p>{settings.description}</p>
+            <div className="prose">
+              {siteDefaults[locale].about.body.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
           )}
         </div>
 
