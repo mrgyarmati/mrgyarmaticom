@@ -5,47 +5,53 @@
 /* ---------- Design tokens (from the KUI reference file) ---------- */
 
 :root {
-  /* Light theme */
-  --page: #faf7f0;
+  /* Light theme — Deep Navy ink on warm paper (docs/BRAND.md §3) */
+  --page: #fdf8ec;
   --card: #ffffff;
-  --elevated: #f1ece1;
-  --line: #e2dccd;
-  --line-strong: #cbc3b1;
-  --ink: #14181d;
-  --body: #2e3640;
-  --secondary: #55606c;
-  --muted: #6b7582;
+  --elevated: #f6ecd4;
+  --line: #e8dcc0;
+  --line-strong: #c9bc9c;
+  --ink: #031d2b;
+  --body: #1d3442;
+  --secondary: #46606e;
+  --muted: #5d7583;
   --accent: #d93540;
   --accent-text: #c02531;
-  --accent-wash: rgb(217 53 64 / 0.08);
-  --accent-line: rgb(217 53 64 / 0.35);
+  --accent-wash: rgb(230 57 70 / 0.08);
+  --accent-line: rgb(230 57 70 / 0.35);
   --ok-text: #17794b;
   --ok-wash: rgb(31 157 99 / 0.1);
   --ok-line: rgb(31 157 99 / 0.35);
-  --cream: #f4e3c1;
-  --on-accent: #fff3e2;
+  /* Brand constants, the same in both themes */
+  --brand-red: #e63946;
+  --navy: #031d2b;
+  --hoodie: #13506d;
+  --cream: #fae3b0;
+  --off-white: #f1faee;
+  --on-accent: #f1faee;
   /* Code panels stay dark in both themes. */
-  --code-bg: #0b0e13;
-  --code-line: #29313c;
-  --code-ink: #dce3ea;
-  --code-muted: #8590a0;
+  --code-bg: #021520;
+  --code-line: #12384c;
+  --code-ink: #dce8ee;
+  --code-muted: #8aa3af;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --page: #101318;
-  --card: #171c23;
-  --elevated: #1f2630;
-  --line: #29313c;
-  --line-strong: #3a4452;
-  --ink: #f2efe4;
-  --body: #c7cdd6;
-  --secondary: #97a1ad;
-  --muted: #7d8795;
-  --accent: #ea4650;
+  /* Dark theme — Deep Navy page, Hoodie Blue structure, Off-white text (docs/BRAND.md §3) */
+  --page: #031d2b;
+  --card: #0b2a3c;
+  --elevated: #123a50;
+  --line: #164458;
+  --line-strong: #2a6480;
+  --ink: #f1faee;
+  --body: #cddbe0;
+  --secondary: #a3b9c3;
+  --muted: #8199a5;
+  --accent: #e63946;
   --accent-text: #ff8a93;
-  --accent-wash: rgb(234 70 80 / 0.12);
-  --accent-line: rgb(234 70 80 / 0.4);
+  --accent-wash: rgb(230 57 70 / 0.14);
+  --accent-line: rgb(230 57 70 / 0.45);
   --ok-text: #7bddaf;
   --ok-wash: rgb(76 195 138 / 0.1);
   --ok-line: rgb(76 195 138 / 0.35);
@@ -70,13 +76,16 @@
   --color-ok-wash: var(--ok-wash);
   --color-ok-line: var(--ok-line);
   --color-cream: var(--cream);
+  --color-navy: var(--navy);
+  --color-brand-red: var(--brand-red);
+  --color-off-white: var(--off-white);
   --color-on-accent: var(--on-accent);
   --color-code-bg: var(--code-bg);
   --color-code-line: var(--code-line);
   --color-code-ink: var(--code-ink);
   --color-code-muted: var(--code-muted);
 
-  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-rajdhani), 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, 'Cascadia Code', Menlo, monospace;
 
@@ -96,7 +105,7 @@
   body {
     background: var(--page);
     color: var(--body);
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
@@ -143,9 +152,10 @@
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--ink);
-  font-size: clamp(2.125rem, 1.4rem + 3.2vw, 3.375rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.375rem, 1.5rem + 3.8vw, 3.875rem);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -153,39 +163,42 @@
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--ink);
-  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2rem);
-  line-height: 1.2;
+  font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.375rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
 @utility h-card {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
-  font-size: 1.3125rem;
-  line-height: 1.35;
+  font-size: 1.5rem;
+  line-height: 1.2;
 }
 
 @utility eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.5rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 
 @utility meta {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   line-height: 1.125rem;
   color: var(--muted);
 }
 
 @utility label-caps {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
   line-height: 1.125rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -202,8 +215,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--accent-text);
   & svg {
@@ -232,17 +245,17 @@
     text-wrap: balance;
   }
   & h2 {
-    font-size: 1.625rem;
-    line-height: 1.25;
+    font-size: 1.9375rem;
+    line-height: 1.15;
     margin-top: 3rem;
   }
   & h3 {
-    font-size: 1.3125rem;
-    line-height: 1.35;
+    font-size: 1.5rem;
+    line-height: 1.25;
     margin-top: 2.25rem;
   }
   & h4 {
-    font-size: 1.0625rem;
+    font-size: 1.25rem;
     margin-top: 2rem;
   }
   & > :first-child {
@@ -324,7 +337,7 @@
   & .ad-label {
     display: none;
     margin-bottom: 0.5rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.6875rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -364,6 +377,6 @@
   border-left: 2px solid transparent;
 }
 .code-scroll .line.highlighted {
-  background: rgb(234 70 80 / 0.12);
-  border-left-color: #ea4650;
+  background: rgb(230 57 70 / 0.16);
+  border-left-color: #e63946;
 }

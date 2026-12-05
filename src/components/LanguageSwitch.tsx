@@ -21,7 +21,7 @@ export function LanguageSwitch() {
       lang={htmlLang[other]}
       aria-label={dict.nav.switchToLabel}
       title={dict.nav.switchToLabel}
-      className="ml-1 grid h-8 place-items-center rounded-md border border-line-strong px-2 font-mono text-xs font-bold text-secondary uppercase transition-colors hover:text-ink"
+      className="ml-1 grid h-8 place-items-center rounded-md border border-line-strong px-2 font-sans text-xs font-bold text-secondary uppercase transition-colors hover:text-ink"
     >
       {other}
     </a>

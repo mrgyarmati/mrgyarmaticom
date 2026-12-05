@@ -69,7 +69,7 @@ export function ConsentBanner() {
       : String(items[0])
 
   const button =
-    'h-11 rounded-xl px-5 font-mono text-sm font-bold transition-colors border border-line-strong text-ink hover:bg-elevated'
+    'h-11 rounded-xl px-5 font-sans text-sm font-bold transition-colors border border-line-strong text-ink hover:bg-elevated'
 
   return (
     <section
@@ -77,7 +77,7 @@ export function ConsentBanner() {
       aria-label={dict.region}
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[720px] rounded-2xl border border-line-strong bg-elevated p-5 shadow-[0_16px_48px_rgb(0_0_0/0.4)] sm:inset-x-6 sm:bottom-6"
     >
-      <h2 className="font-display text-lg font-semibold text-ink">{dict.title}</h2>
+      <h2 className="font-display text-2xl font-bold tracking-wide text-ink uppercase">{dict.title}</h2>
       <p className="small-copy mt-1.5">
         {dict.body(sentence(products), sentence(purposes))}
       </p>

@@ -19,7 +19,7 @@ export function NavLinks({ links }: { links: { label: string; href: string }[] }
             <Link
               href={localizeHref(locale, href)}
               aria-current={active ? 'page' : undefined}
-              className={`relative block py-2 font-mono text-sm transition-colors hover:text-ink ${
+              className={`relative block py-2 font-sans text-sm transition-colors hover:text-ink ${
                 active ? 'font-bold text-ink' : 'font-medium text-secondary'
               }`}
             >

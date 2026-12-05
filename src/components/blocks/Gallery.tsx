@@ -78,7 +78,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               sizes="94vw"
               className="max-h-[82vh] w-auto rounded-lg object-contain"
             />
-            <figcaption className="flex items-center gap-4 font-mono text-xs text-white/80">
+            <figcaption className="flex items-center gap-4 font-sans text-xs text-white/80">
               {items.length > 1 && (
                 <button type="button" onClick={() => step(-1)} className="p-2" aria-label={dict.prevImage}>
                   <Icon name="arrow" className="rotate-180" />
