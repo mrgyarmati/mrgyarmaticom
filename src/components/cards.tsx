@@ -2,6 +2,8 @@ import Link from 'next/link'
 
 import type { Post, Project } from '@/payload-types'
 
+import { type Locale, localePath } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import { populated, postMeta } from '@/lib/content'
 
 import { Icon, type IconName } from './Icons'
@@ -20,7 +22,15 @@ function CoverFallback() {
   )
 }
 
-export function PostCard({ post, priority }: { post: PostSummary; priority?: boolean }) {
+export function PostCard({
+  post,
+  locale,
+  priority,
+}: {
+  post: PostSummary
+  locale: Locale
+  priority?: boolean
+}) {
   const category = populated(post.category)
 
   return (
@@ -42,9 +52,9 @@ export function PostCard({ post, priority }: { post: PostSummary; priority?: boo
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2.5 px-[18px] pt-[18px] pb-5">
-        <p className="meta">{postMeta(post)}</p>
+        <p className="meta">{postMeta(locale, post)}</p>
         <h3 className="h-card">
-          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
+          <Link href={localePath(locale, `/blog/${post.slug}`)} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h3>
@@ -54,18 +64,19 @@ export function PostCard({ post, priority }: { post: PostSummary; priority?: boo
   )
 }
 
-export function PostGrid({ posts }: { posts: PostSummary[] }) {
+export function PostGrid({ posts, locale }: { posts: PostSummary[]; locale: Locale }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post) => (
-        <PostCard key={post.slug} post={post} />
+        <PostCard key={post.slug} post={post} locale={locale} />
       ))}
     </div>
   )
 }
 
 /** Wide card for the newest post at the top of the blog index. */
-export function FeaturedPostCard({ post }: { post: PostSummary }) {
+export function FeaturedPostCard({ post, locale }: { post: PostSummary; locale: Locale }) {
+  const dict = getDictionary(locale)
   const category = populated(post.category)
   const series = populated(post.series)
 
@@ -88,20 +99,20 @@ export function FeaturedPostCard({ post }: { post: PostSummary }) {
           {series && (
             <span className="meta !text-accent-text uppercase">
               {series.title}
-              {post.seriesPart ? ` — Part ${post.seriesPart}` : ''}
+              {post.seriesPart ? ` — ${dict.blog.part(post.seriesPart)}` : ''}
             </span>
           )}
         </div>
         <h2 className="h-section">
-          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
+          <Link href={localePath(locale, `/blog/${post.slug}`)} className="after:absolute after:inset-0">
             {post.title}
           </Link>
         </h2>
         <p className="small-copy">{post.excerpt}</p>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="meta">{postMeta(post)}</p>
+          <p className="meta">{postMeta(locale, post)}</p>
           <span className="arrow-link" aria-hidden="true">
-            Read the post <Icon name="arrow" size={14} />
+            {dict.blog.readPost} <Icon name="arrow" size={14} />
           </span>
         </div>
       </div>
@@ -109,11 +120,11 @@ export function FeaturedPostCard({ post }: { post: PostSummary }) {
   )
 }
 
-export const projectStatus: Record<Project['stage'], { label: string; tone: 'red' | 'green' | 'neutral' }> = {
-  'in-development': { label: 'In development', tone: 'red' },
-  released: { label: 'Released', tone: 'green' },
-  prototype: { label: 'Prototype', tone: 'neutral' },
-  'on-hold': { label: 'On hold', tone: 'neutral' },
+export const stageTone: Record<Project['stage'], 'red' | 'green' | 'neutral'> = {
+  'in-development': 'red',
+  released: 'green',
+  prototype: 'neutral',
+  'on-hold': 'neutral',
 }
 
 const linkIcons: Record<string, IconName> = {
@@ -148,8 +159,16 @@ export function StoreLinks({ links }: { links: Project['links'] }) {
   )
 }
 
-export function ProjectCard({ project, devlogCount }: { project: Project; devlogCount: number }) {
-  const status = projectStatus[project.stage]
+export function ProjectCard({
+  project,
+  devlogCount,
+  locale,
+}: {
+  project: Project
+  devlogCount: number
+  locale: Locale
+}) {
+  const dict = getDictionary(locale)
   const facts = projectFacts(project)
 
   return (
@@ -166,20 +185,21 @@ export function ProjectCard({ project, devlogCount }: { project: Project; devlog
       </div>
       <div className="flex flex-col justify-center gap-3.5 p-6 md:px-10 md:py-9">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Chip tone={status.tone}>{status.label}</Chip>
+          <Chip tone={stageTone[project.stage]}>{dict.projects.stage[project.stage]}</Chip>
           {facts && <p className="meta uppercase">{facts}</p>}
         </div>
         <h2 className="font-display text-[1.875rem] leading-tight font-bold text-ink">
-          <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0">
+          <Link
+            href={localePath(locale, `/projects/${project.slug}`)}
+            className="after:absolute after:inset-0"
+          >
             {project.title}
           </Link>
         </h2>
         <p className="small-copy">{project.blurb}</p>
         <StoreLinks links={project.links} />
         <span className="arrow-link" aria-hidden="true">
-          {devlogCount > 0
-            ? `${devlogCount} ${devlogCount === 1 ? 'devlog' : 'devlogs'}`
-            : 'Project page'}
+          {devlogCount > 0 ? dict.projects.devlogCount(devlogCount) : dict.projects.projectPage}
           <Icon name="arrow" size={14} />
         </span>
       </div>

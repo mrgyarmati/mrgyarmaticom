@@ -4,11 +4,20 @@ import { codeToHtml } from 'shiki'
 
 import type { CodeBlock as CodeBlockData } from '@/payload-types'
 
+import type { Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import { parseLineRanges } from '@/lib/content'
 
 import { CopyButton } from './CopyButton'
 
-export async function CodeBlock({ code, language, filename, highlightLines }: CodeBlockData) {
+export async function CodeBlock({
+  code,
+  language,
+  filename,
+  highlightLines,
+  locale,
+}: CodeBlockData & { locale: Locale }) {
+  const dict = getDictionary(locale).blocks
   const highlighted = parseLineRanges(highlightLines)
   let html: string
 
@@ -40,7 +49,7 @@ export async function CodeBlock({ code, language, filename, highlightLines }: Co
         className="code-scroll"
         tabIndex={0}
         role="region"
-        aria-label={filename ? `Code: ${filename}` : 'Code sample'}
+        aria-label={filename ? dict.codeFile(filename) : dict.code}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </figure>

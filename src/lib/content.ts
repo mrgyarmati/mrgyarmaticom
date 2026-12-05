@@ -1,5 +1,8 @@
 import type { Media, Post } from '@/payload-types'
 
+import { intlLocale, type Locale, locales } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
+
 import { slugify } from './slugify'
 
 type LexicalNode = {
@@ -89,19 +92,26 @@ export function readingTime(content: RichText): number {
   return Math.max(1, Math.round(words / 220))
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'Europe/London',
-})
+const dateFormats = Object.fromEntries(
+  locales.map((locale) => [
+    locale,
+    new Intl.DateTimeFormat(intlLocale[locale], {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'Europe/London',
+    }),
+  ]),
+) as Record<Locale, Intl.DateTimeFormat>
 
-export function formatDate(iso?: string | null): string {
-  return iso ? dateFormat.format(new Date(iso)) : ''
+/** "8 Nov 2026" in English, "2026. nov. 8." in Hungarian. */
+export function formatDate(locale: Locale, iso?: string | null): string {
+  return iso ? dateFormats[locale].format(new Date(iso)) : ''
 }
 
-export function postMeta(post: Pick<Post, 'publishedAt' | 'content'>): string {
-  return [formatDate(post.publishedAt), `${readingTime(post.content)} min read`]
+export function postMeta(locale: Locale, post: Pick<Post, 'publishedAt' | 'content'>): string {
+  const dict = getDictionary(locale)
+  return [formatDate(locale, post.publishedAt), dict.post.minRead(readingTime(post.content))]
     .filter(Boolean)
     .join(' — ')
 }

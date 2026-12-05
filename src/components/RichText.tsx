@@ -22,6 +22,8 @@ import type {
   VideoBlock,
 } from '@/payload-types'
 
+import { type Locale, localePath } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import { createHeadingIds, nodeText, populated, youtubeId } from '@/lib/content'
 import { isAllowedEmbed } from '@/lib/embeds'
 
@@ -45,25 +47,20 @@ type NodeTypes =
       | VideoBlock
     >
 
-const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
-  const { relationTo, value } = linkNode.fields.doc ?? {}
-  const slug = value && typeof value === 'object' ? (value as { slug?: string }).slug : undefined
-  if (!slug) return '/'
-  return relationTo === 'projects' ? `/projects/${slug}` : `/blog/${slug}`
-}
+const internalDocToHref =
+  (locale: Locale) =>
+  ({ linkNode }: { linkNode: SerializedLinkNode }) => {
+    const { relationTo, value } = linkNode.fields.doc ?? {}
+    const slug = value && typeof value === 'object' ? (value as { slug?: string }).slug : undefined
+    if (!slug) return localePath(locale, '/')
+    return localePath(locale, relationTo === 'projects' ? `/projects/${slug}` : `/blog/${slug}`)
+  }
 
 const calloutIcons: Record<CalloutBlock['style'], IconName> = {
   note: 'info',
   tip: 'tip',
   warning: 'warning',
   version: 'version',
-}
-
-const calloutTitles: Record<CalloutBlock['style'], string> = {
-  note: 'Note',
-  tip: 'Tip',
-  warning: 'Warning',
-  version: 'Engine version',
 }
 
 const downloadIcons: Record<DownloadBlock['kind'], IconName> = {
@@ -94,13 +91,16 @@ function Frame({ src, title, ratio }: { src: string; title: string; ratio: strin
   )
 }
 
-const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => {
+const convertersFor =
+  (locale: Locale): JSXConvertersFunction<NodeTypes> =>
+  ({ defaultConverters }) => {
+  const dict = getDictionary(locale).blocks
   // One id generator per render, walking headings in the same order as getToc().
   const nextId = createHeadingIds()
 
   return {
     ...defaultConverters,
-    ...LinkJSXConverter({ internalDocToHref }),
+    ...LinkJSXConverter({ internalDocToHref: internalDocToHref(locale) }),
 
     heading: ({ node, nodesToJSX }) => {
       const Tag = node.tag
@@ -129,9 +129,9 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
     },
 
     blocks: {
-      ad: ({ node }) => <AdBlock {...node.fields} />,
+      ad: ({ node }) => <AdBlock {...node.fields} locale={locale} />,
 
-      code: ({ node }) => <CodeBlock {...node.fields} />,
+      code: ({ node }) => <CodeBlock {...node.fields} locale={locale} />,
 
       gallery: ({ node }) => {
         const items: GalleryItem[] = []
@@ -158,7 +158,7 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
             <figure>
               <Frame
                 src={`https://www.youtube-nocookie.com/embed/${id}`}
-                title={caption || 'YouTube video'}
+                title={caption || dict.video}
                 ratio="16/9"
               />
               <Caption>{caption}</Caption>
@@ -195,12 +195,12 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
               before={{
                 src: mediaSrc(before.url),
                 alt: before.alt,
-                label: node.fields.beforeLabel || 'Before',
+                label: node.fields.beforeLabel || dict.before,
               }}
               after={{
                 src: mediaSrc(after.url),
                 alt: after.alt,
-                label: node.fields.afterLabel || 'After',
+                label: node.fields.afterLabel || dict.after,
               }}
               width={after.width ?? 16}
               height={after.height ?? 9}
@@ -222,7 +222,7 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
             <Icon name={calloutIcons[style]} className="mt-1 shrink-0 text-accent-text" />
             <div>
               <p className="font-sans text-sm leading-6 font-bold text-ink">
-                {title || calloutTitles[style]}
+                {title || dict.callout[style]}
               </p>
               <p className="small-copy mt-1 whitespace-pre-line">{body}</p>
             </div>
@@ -267,16 +267,18 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
 
 export function RichText({
   data,
+  locale,
   className = 'prose',
 }: {
   data: unknown
+  locale: Locale
   className?: string
 }) {
   if (!data) return null
   return (
     <LexicalRichText
       data={data as SerializedEditorState}
-      converters={converters}
+      converters={convertersFor(locale)}
       className={className}
     />
   )

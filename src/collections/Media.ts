@@ -30,9 +30,10 @@ export const Media: CollectionConfig = {
       label: 'Alt text',
       type: 'text',
       required: true,
+      localized: true,
       admin: { description: 'Describe the image for people who cannot see it.' },
     },
-    { name: 'caption', type: 'text' },
+    { name: 'caption', type: 'text', localized: true },
   ],
   upload: {
     // Local disk in development; replaced by Cloudflare R2 when S3_BUCKET is set (see payload.config.ts).

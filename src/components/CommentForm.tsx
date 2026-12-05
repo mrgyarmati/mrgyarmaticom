@@ -3,6 +3,7 @@
 import { useActionState } from 'react'
 
 import { type FormState, submitComment } from '@/app/(frontend)/actions'
+import { useDictionary, useLocale } from '@/i18n/client'
 
 import { Turnstile } from './Turnstile'
 import { buttonClass } from './ui'
@@ -12,6 +13,8 @@ const field =
   'w-full rounded-xl border border-line-strong bg-card px-4 py-3 font-sans text-[15px] text-ink placeholder:text-muted'
 
 export function CommentForm({ postId }: { postId: number }) {
+  const locale = useLocale()
+  const dict = useDictionary().comments
   const [state, action, pending] = useActionState(submitComment, initial)
 
   if (state.status === 'ok') {
@@ -25,6 +28,7 @@ export function CommentForm({ postId }: { postId: number }) {
   return (
     <form action={action} className="mt-8 space-y-4">
       <input type="hidden" name="post" value={postId} />
+      <input type="hidden" name="locale" value={locale} />
       {/* Honeypot for bots; hidden from people and assistive tech. */}
       <input
         name="website"
@@ -36,7 +40,7 @@ export function CommentForm({ postId }: { postId: number }) {
       />
       <div>
         <label htmlFor="comment-name" className="label-caps mb-2 block">
-          Name
+          {dict.name}
         </label>
         <input
           id="comment-name"
@@ -51,7 +55,7 @@ export function CommentForm({ postId }: { postId: number }) {
       </div>
       <div>
         <label htmlFor="comment-body" className="label-caps mb-2 block">
-          Comment
+          {dict.comment}
         </label>
         <textarea
           id="comment-body"
@@ -72,10 +76,10 @@ export function CommentForm({ postId }: { postId: number }) {
       )}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className={buttonClass('primary')}>
-          {pending ? 'Sending…' : 'Post comment'}
+          {pending ? dict.sending : dict.post}
         </button>
         <p id="comment-note" className="meta max-w-[420px]">
-          Plain text only. Comments appear after approval. No email or account needed.
+          {dict.note}
         </p>
       </div>
     </form>

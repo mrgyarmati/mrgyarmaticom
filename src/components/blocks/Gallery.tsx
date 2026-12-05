@@ -3,6 +3,8 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
+import { useDictionary } from '@/i18n/client'
+
 import { Icon } from '../Icons'
 
 export type GalleryItem = {
@@ -15,6 +17,7 @@ export type GalleryItem = {
 
 /** Thumbnails that open a native <dialog> lightbox (Esc and backdrop click close it). */
 export function Gallery({ items }: { items: GalleryItem[] }) {
+  const dict = useDictionary().blocks
   const [open, setOpen] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const current = open === null ? null : items[open]
@@ -38,7 +41,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               type="button"
               onClick={() => setOpen(i)}
               className="block w-full cursor-zoom-in overflow-hidden rounded-[10px] border border-line"
-              aria-label={`Enlarge image: ${item.alt}`}
+              aria-label={dict.enlarge(item.alt)}
             >
               <Image
                 src={item.src}
@@ -63,7 +66,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           if (e.key === 'ArrowLeft') step(-1)
         }}
         className="m-auto max-h-[92vh] max-w-[94vw] bg-transparent p-0 backdrop:bg-black/85"
-        aria-label="Image viewer"
+        aria-label={dict.viewer}
       >
         {current && (
           <figure className="flex flex-col items-center gap-3">
@@ -77,17 +80,17 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
             />
             <figcaption className="flex items-center gap-4 font-mono text-xs text-white/80">
               {items.length > 1 && (
-                <button type="button" onClick={() => step(-1)} className="p-2" aria-label="Previous image">
+                <button type="button" onClick={() => step(-1)} className="p-2" aria-label={dict.prevImage}>
                   <Icon name="arrow" className="rotate-180" />
                 </button>
               )}
               <span>{current.caption || current.alt}</span>
               {items.length > 1 && (
-                <button type="button" onClick={() => step(1)} className="p-2" aria-label="Next image">
+                <button type="button" onClick={() => step(1)} className="p-2" aria-label={dict.nextImage}>
                   <Icon name="arrow" />
                 </button>
               )}
-              <button type="button" onClick={() => setOpen(null)} className="p-2" aria-label="Close">
+              <button type="button" onClick={() => setOpen(null)} className="p-2" aria-label={dict.close}>
                 <Icon name="close" />
               </button>
             </figcaption>

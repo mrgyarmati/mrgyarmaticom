@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
+import { useDictionary } from '@/i18n/client'
 import { analytics, isAdSlot } from '@/lib/analytics'
 import { adsAllowed, loadAdsense, subscribeConsent } from '@/lib/google-client'
 
@@ -19,6 +20,7 @@ type Props = {
  * if Google returns no ad it is hidden (see `.ad-slot` in globals.css).
  */
 export function AdSlot({ slot, layout = 'auto', className = '' }: Props) {
+  const dict = useDictionary()
   const ins = useRef<HTMLModElement>(null)
   const allowed = useSyncExternalStore(subscribeConsent, adsAllowed, () => false)
 
@@ -40,8 +42,8 @@ export function AdSlot({ slot, layout = 'auto', className = '' }: Props) {
   const inArticle = layout === 'in-article'
 
   return (
-    <aside className={`ad-slot ${className}`} aria-label="Advertisement">
-      <p className="ad-label">Advertisement</p>
+    <aside className={`ad-slot ${className}`} aria-label={dict.ads.label}>
+      <p className="ad-label">{dict.ads.label}</p>
       <ins
         ref={ins}
         className="adsbygoogle"
