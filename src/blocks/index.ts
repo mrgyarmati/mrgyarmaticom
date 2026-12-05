@@ -201,7 +201,43 @@ export const EmbedBlock: Block = {
   ],
 }
 
+export const AdBlock: Block = {
+  slug: 'ad',
+  interfaceName: 'AdBlock',
+  labels: { singular: 'Ad', plural: 'Ads' },
+  admin: {
+    // Shown in the editor so it is obvious where the ad will sit.
+    disableBlockName: true,
+  },
+  fields: [
+    {
+      name: 'slot',
+      label: 'Ad unit ID',
+      type: 'text',
+      admin: {
+        placeholder: '1234567890',
+        description:
+          'The number AdSense shows as data-ad-slot. Leave empty to use the default in-article unit from Site settings → Ads. Nothing is shown (and no space is kept) if the ad cannot be filled.',
+      },
+      validate: (value: unknown) =>
+        !value || (typeof value === 'string' && /^[0-9]{6,20}$/.test(value))
+          ? true
+          : 'An ad unit ID is digits only, e.g. 1234567890.',
+    },
+    {
+      name: 'layout',
+      type: 'select',
+      defaultValue: 'in-article',
+      options: [
+        { label: 'In-article (blends into the text)', value: 'in-article' },
+        { label: 'Display (responsive banner)', value: 'auto' },
+      ],
+    },
+  ],
+}
+
 export const postBlocks: Block[] = [
+  AdBlock,
   CodeBlock,
   GalleryBlock,
   VideoBlock,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { plainText } from '@/lib/content'
 import { isAllowedEmbed } from '@/lib/embeds'
@@ -79,5 +79,35 @@ describe('plainText (search index)', () => {
     expect(plainText(null)).toBe('')
     expect(plainText(undefined)).toBe('')
     expect(plainText({})).toBe('')
+  })
+})
+
+describe('Turnstile verification', () => {
+  it('is skipped when not configured', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', '')
+    const { passesTurnstile } = await import('@/lib/turnstile')
+    expect(await passesTurnstile(new FormData())).toBe(true)
+    vi.unstubAllEnvs()
+  })
+
+  it('refuses a form without a token when configured', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', '1x00000000000000000000AA')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', '1x0000000000000000000000000000000AA')
+    const { passesTurnstile } = await import('@/lib/turnstile')
+    expect(await passesTurnstile(new FormData())).toBe(false)
+    vi.unstubAllEnvs()
+  })
+})
+
+describe('ad unit ids', () => {
+  it('accepts digits only', async () => {
+    const { isAdSlot } = await import('@/lib/analytics')
+    expect(isAdSlot('1234567890')).toBe(true)
+    expect(isAdSlot('12345')).toBe(false)
+    expect(isAdSlot('1234567890"><script>')).toBe(false)
+    expect(isAdSlot(null)).toBe(false)
   })
 })

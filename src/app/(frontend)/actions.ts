@@ -4,28 +4,30 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { allow, clientIp, hashIp } from '@/lib/rate-limit'
+import { passesTurnstile } from '@/lib/turnstile'
 
-export type FormState = { status: 'idle' | 'ok' | 'error'; message: string }
+/** `at` changes on every failure so the form can request a fresh human-check token. */
+export type FormState = { status: 'idle' | 'ok' | 'error'; message: string; at?: number }
 export type SubscribeState = FormState
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const tooMany: FormState = {
-  status: 'error',
-  message: 'Too many attempts. Please wait a few minutes and try again.',
-}
+const fail = (message: string): FormState => ({ status: 'error', message, at: Date.now() })
+const tooMany = () => fail('Too many attempts. Please wait a few minutes and try again.')
+const notHuman = () => fail('The spam check did not pass. Please try again.')
 
 // ---- Newsletter -------------------------------------------------------------
 
 export async function subscribe(_prev: FormState, formData: FormData): Promise<FormState> {
   // Honeypot: real people never see or fill this field.
   if (formData.get('company')) return { status: 'ok', message: "You're on the list." }
-  if (!(await allow('subscribe', 5, 10 * 60_000))) return tooMany
+  if (!(await allow('subscribe', 5, 10 * 60_000))) return tooMany()
+  if (!(await passesTurnstile(formData))) return notHuman()
 
   const email = String(formData.get('email') ?? '')
     .trim()
     .toLowerCase()
   if (!emailPattern.test(email) || email.length > 254) {
-    return { status: 'error', message: 'That email address does not look right.' }
+    return fail('That email address does not look right.')
   }
 
   try {
@@ -40,7 +42,7 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
     }
     return { status: 'ok', message: "You're on the list. New posts will land in your inbox." }
   } catch {
-    return { status: 'error', message: 'Something went wrong on our side. Please try again.' }
+    return fail('Something went wrong on our side. Please try again.')
   }
 }
 
@@ -61,20 +63,21 @@ export async function submitComment(_prev: FormState, formData: FormData): Promi
     message: 'Thanks — your comment will appear once it has been approved.',
   }
   if (formData.get('website')) return held // honeypot
-  if (!(await allow('comment', 3, 10 * 60_000))) return tooMany
+  if (!(await allow('comment', 3, 10 * 60_000))) return tooMany()
+  if (!(await passesTurnstile(formData))) return notHuman()
 
   const postId = Number(formData.get('post'))
   const name = clean(formData.get('name'), 60)
   const body = clean(formData.get('body'), 2000, true)
 
   if (!Number.isInteger(postId) || postId <= 0) {
-    return { status: 'error', message: 'This comment form is out of date. Reload the page.' }
+    return fail('This comment form is out of date. Reload the page.')
   }
-  if (name.length < 2) return { status: 'error', message: 'Please add your name.' }
-  if (body.length < 3) return { status: 'error', message: 'Please write a comment first.' }
+  if (name.length < 2) return fail('Please add your name.')
+  if (body.length < 3) return fail('Please write a comment first.')
   // Link-stuffed comments are almost always spam; they still go to moderation, capped here.
   if ((body.match(/https?:\/\//gi) ?? []).length > 3) {
-    return { status: 'error', message: 'Please include at most three links.' }
+    return fail('Please include at most three links.')
   }
 
   try {
@@ -94,7 +97,7 @@ export async function submitComment(_prev: FormState, formData: FormData): Promi
       select: { slug: true },
     })
     if (docs.length === 0) {
-      return { status: 'error', message: 'Comments are closed on this post.' }
+      return fail('Comments are closed on this post.')
     }
 
     const visitor = hashIp(await clientIp())
@@ -103,7 +106,14 @@ export async function submitComment(_prev: FormState, formData: FormData): Promi
       collection: 'comments',
       where: { and: [{ visitor: { equals: visitor } }, { status: { equals: 'pending' } }] },
     })
-    if (waiting.totalDocs >= 10) return tooMany
+    if (waiting.totalDocs >= 10) return tooMany()
+
+    // The same text again (a double submit, or a bot repeating itself) is quietly dropped.
+    const duplicate = await payload.count({
+      collection: 'comments',
+      where: { and: [{ post: { equals: postId } }, { body: { equals: body } }] },
+    })
+    if (duplicate.totalDocs > 0) return held
 
     await payload.create({
       collection: 'comments',
@@ -111,6 +121,6 @@ export async function submitComment(_prev: FormState, formData: FormData): Promi
     })
     return held
   } catch {
-    return { status: 'error', message: 'Something went wrong on our side. Please try again.' }
+    return fail('Something went wrong on our side. Please try again.')
   }
 }

@@ -4,6 +4,8 @@ import { useActionState } from 'react'
 
 import { subscribe, type SubscribeState } from '@/app/(frontend)/actions'
 
+import { Turnstile } from './Turnstile'
+
 const initial: SubscribeState = { status: 'idle', message: '' }
 
 export function NewsletterForm() {
@@ -51,6 +53,7 @@ export function NewsletterForm() {
           {pending ? 'Subscribing…' : 'Subscribe'}
         </button>
       </div>
+      <Turnstile attempt={state.at} />
       {state.status === 'error' && (
         <p id="newsletter-error" role="alert" className="mt-2 font-mono text-xs font-bold text-[#fff6ea]">
           {state.message}

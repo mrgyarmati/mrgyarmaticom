@@ -4,6 +4,7 @@ import { useActionState } from 'react'
 
 import { type FormState, submitComment } from '@/app/(frontend)/actions'
 
+import { Turnstile } from './Turnstile'
 import { buttonClass } from './ui'
 
 const initial: FormState = { status: 'idle', message: '' }
@@ -63,6 +64,7 @@ export function CommentForm({ postId }: { postId: number }) {
           className={field}
         />
       </div>
+      <Turnstile attempt={state.at} />
       {state.status === 'error' && (
         <p role="alert" className="text-[15px] font-semibold text-accent-text">
           {state.message}

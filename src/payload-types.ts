@@ -999,6 +999,14 @@ export interface SiteSetting {
      */
     featuredProject?: (number | null) | Project;
   };
+  ads?: {
+    enabled?: boolean | null;
+    home?: string | null;
+    blog?: string | null;
+    postTop?: string | null;
+    postBottom?: string | null;
+    inArticle?: string | null;
+  };
   about?: {
     heading?: string | null;
     bio?: {
@@ -1078,6 +1086,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         portraitCaption?: T;
         featuredProject?: T;
       };
+  ads?:
+    | T
+    | {
+        enabled?: T;
+        home?: T;
+        blog?: T;
+        postTop?: T;
+        postBottom?: T;
+        inArticle?: T;
+      };
   about?:
     | T
     | {
@@ -1148,6 +1166,20 @@ export interface TaskSchedulePublish {
     } | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdBlock".
+ */
+export interface AdBlock {
+  /**
+   * The number AdSense shows as data-ad-slot. Leave empty to use the default in-article unit from Site settings → Ads. Nothing is shown (and no space is kept) if the ad cannot be filled.
+   */
+  slot?: string | null;
+  layout?: ('in-article' | 'auto') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ad';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
