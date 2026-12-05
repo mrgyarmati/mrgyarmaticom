@@ -156,7 +156,7 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [
       { pathname: '/api/media/file/**' },
-      { pathname: '/mascot.png' },
+      { pathname: '/mrgyarmati-mascot-transparent.png' },
       { pathname: '/avatar.png' },
     ],
     remotePatterns: mediaHost

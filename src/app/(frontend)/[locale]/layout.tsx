@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import { Inter, JetBrains_Mono, Rajdhani } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
@@ -17,10 +17,12 @@ import { themeScript } from '@/lib/theme'
 
 import '../globals.css'
 
-// next/font needs literal options. latin-ext carries the Hungarian ő and ű.
-const grotesk = Space_Grotesk({
+// Brand typography (docs/BRAND.md §4): Rajdhani for headings, Inter for body and interface,
+// JetBrains Mono for code only. next/font needs literal options; latin-ext carries ő and ű.
+const rajdhani = Rajdhani({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-grotesk',
+  weight: ['500', '600', '700'],
+  variable: '--font-rajdhani',
   display: 'swap',
 })
 const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' })
@@ -64,8 +66,8 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#101318' },
-    { media: '(prefers-color-scheme: light)', color: '#faf7f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#031d2b' },
+    { media: '(prefers-color-scheme: light)', color: '#fdf8ec' },
   ],
 }
 
@@ -80,7 +82,7 @@ export default async function RootLayout({ children, params }: Props) {
     <html
       lang={htmlLang[locale]}
       data-theme="dark"
-      className={`${grotesk.variable} ${inter.variable} ${jetbrains.variable}`}
+      className={`${rajdhani.variable} ${inter.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -89,7 +91,7 @@ export default async function RootLayout({ children, params }: Props) {
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-bold focus:text-on-accent"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-sans focus:text-sm focus:font-bold focus:text-on-accent"
         >
           {dict.skipToContent}
         </a>

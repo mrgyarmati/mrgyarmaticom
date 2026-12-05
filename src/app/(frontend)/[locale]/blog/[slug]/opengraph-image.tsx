@@ -48,8 +48,8 @@ export default async function OpengraphImage({
           width: '100%',
           height: '100%',
           display: 'flex',
-          background: '#101318',
-          color: '#f2efe4',
+          background: '#031d2b',
+          color: '#f1faee',
         }}
       >
         {cover && (
@@ -68,7 +68,7 @@ export default async function OpengraphImage({
             inset: 0,
             display: 'flex',
             background: cover
-              ? 'linear-gradient(180deg, rgba(16,19,24,0.72) 0%, rgba(16,19,24,0.94) 70%)'
+              ? 'linear-gradient(180deg, rgba(3,29,43,0.72) 0%, rgba(3,29,43,0.94) 70%)'
               : 'transparent',
           }}
         />
@@ -80,7 +80,7 @@ export default async function OpengraphImage({
             flexDirection: 'column',
             justifyContent: 'space-between',
             padding: 72,
-            borderLeft: '16px solid #ea4650',
+            borderLeft: '16px solid #e63946',
           }}
         >
           <div
@@ -110,7 +110,7 @@ export default async function OpengraphImage({
               display: 'flex',
               justifyContent: 'space-between',
               fontSize: 28,
-              color: '#c7cdd6',
+              color: '#cddbe0',
             }}
           >
             <span>{settings.siteName}</span>

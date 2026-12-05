@@ -16,7 +16,7 @@ export function NewsletterForm() {
 
   if (state.status === 'ok') {
     return (
-      <p role="status" className="font-mono text-sm font-bold text-[#fff6ea]">
+      <p role="status" className="font-sans text-sm font-bold text-[#f1faee]">
         {state.message}
       </p>
     )
@@ -38,7 +38,7 @@ export function NewsletterForm() {
           placeholder="you@example.com"
           aria-describedby={state.status === 'error' ? 'newsletter-error' : undefined}
           aria-invalid={state.status === 'error'}
-          className="h-[52px] min-w-0 flex-1 rounded-xl bg-[#fff6ea] px-[18px] font-mono text-sm text-[#14181d] placeholder:text-[#7d6f57] focus-visible:outline-[#14181d]"
+          className="h-[52px] min-w-0 flex-1 rounded-xl bg-[#f1faee] px-[18px] font-sans text-sm text-[#031d2b] placeholder:text-[#5d7583] focus-visible:outline-[#031d2b]"
         />
         {/* Honeypot for bots; hidden from people and assistive tech. */}
         <input
@@ -52,14 +52,14 @@ export function NewsletterForm() {
         <button
           type="submit"
           disabled={pending}
-          className="h-[52px] rounded-xl bg-[#14181d] px-6 font-mono text-sm font-bold text-[#fff3e2] transition-opacity hover:opacity-90 focus-visible:outline-[#14181d] disabled:opacity-60"
+          className="h-[52px] rounded-xl bg-[#031d2b] px-6 font-sans text-sm font-bold text-[#f1faee] transition-opacity hover:opacity-90 focus-visible:outline-[#031d2b] disabled:opacity-60"
         >
           {pending ? dict.subscribing : dict.subscribe}
         </button>
       </div>
       <Turnstile attempt={state.at} />
       {state.status === 'error' && (
-        <p id="newsletter-error" role="alert" className="mt-2 font-mono text-xs font-bold text-[#fff6ea]">
+        <p id="newsletter-error" role="alert" className="mt-2 font-sans text-xs font-bold text-[#f1faee]">
           {state.message}
         </p>
       )}

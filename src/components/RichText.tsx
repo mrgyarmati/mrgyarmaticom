@@ -243,7 +243,7 @@ const convertersFor =
               <Icon name={downloadIcons[kind]} size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-mono text-sm font-bold text-ink">{label}</span>
+              <span className="block font-sans text-sm font-bold text-ink">{label}</span>
               {description && <span className="small-copy block">{description}</span>}
             </span>
             <Icon name="external" className="shrink-0 text-muted" />

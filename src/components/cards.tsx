@@ -46,7 +46,7 @@ export function PostCard({
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         {category && (
-          <span className="absolute top-3.5 left-3.5 rounded-full bg-[#101318]/85 px-2.5 py-1 font-mono text-[11px] leading-6 font-bold text-cream">
+          <span className="absolute top-3.5 left-3.5 rounded-full bg-navy/85 px-2.5 py-1 font-sans text-[11px] leading-6 font-bold text-cream">
             {category.name}
           </span>
         )}
@@ -148,7 +148,7 @@ export function StoreLinks({ links }: { links: Project['links'] }) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-10 inline-flex h-[38px] items-center gap-2 rounded-full border border-line-strong px-3 font-mono text-xs font-semibold text-secondary transition-colors hover:text-ink"
+            className="relative z-10 inline-flex h-[38px] items-center gap-2 rounded-full border border-line-strong px-3 font-sans text-xs font-semibold text-secondary transition-colors hover:text-ink"
           >
             <Icon name={linkIcons[kind] ?? 'external'} size={13} />
             {label}
@@ -188,7 +188,7 @@ export function ProjectCard({
           <Chip tone={stageTone[project.stage]}>{dict.projects.stage[project.stage]}</Chip>
           {facts && <p className="meta uppercase">{facts}</p>}
         </div>
-        <h2 className="font-display text-[1.875rem] leading-tight font-bold text-ink">
+        <h2 className="font-display text-[2.125rem] leading-none font-bold tracking-wide text-ink uppercase">
           <Link
             href={localePath(locale, `/projects/${project.slug}`)}
             className="after:absolute after:inset-0"
