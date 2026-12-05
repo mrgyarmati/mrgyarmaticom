@@ -72,9 +72,11 @@ export interface Config {
     series: Series;
     categories: Category;
     tags: Tag;
+    comments: Comment;
     media: Media;
     users: User;
     subscribers: Subscriber;
+    search: Search;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,9 +97,11 @@ export interface Config {
     series: SeriesSelect<false> | SeriesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    comments: CommentsSelect<false> | CommentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -198,6 +202,10 @@ export interface Post {
   category: number | Category;
   tags?: (number | Tag)[] | null;
   author?: (number | null) | User;
+  /**
+   * Show the comment form and approved comments.
+   */
+  allowComments?: boolean | null;
   /**
    * Display date. Set automatically on first publish.
    */
@@ -414,12 +422,56 @@ export interface User {
   collection: 'users';
 }
 /**
+ * New comments wait here as "Pending" until you approve them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments".
+ */
+export interface Comment {
+  id: number;
+  status: 'pending' | 'approved' | 'spam';
+  post: number | Post;
+  name: string;
+  body: string;
+  /**
+   * Anonymous sender id.
+   */
+  visitor?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
  */
 export interface Subscriber {
   id: number;
   email: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search".
+ */
+export interface Search {
+  id: number;
+  title?: string | null;
+  priority?: number | null;
+  doc:
+    | {
+        relationTo: 'posts';
+        value: number | Post;
+      }
+    | {
+        relationTo: 'projects';
+        value: number | Project;
+      };
+  slug?: string | null;
+  excerpt?: string | null;
+  text?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -560,6 +612,10 @@ export interface PayloadLockedDocument {
         value: number | Tag;
       } | null)
     | ({
+        relationTo: 'comments';
+        value: number | Comment;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -570,6 +626,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'search';
+        value: number | Search;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -636,6 +696,7 @@ export interface PostsSelect<T extends boolean = true> {
   category?: T;
   tags?: T;
   author?: T;
+  allowComments?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -716,6 +777,19 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface TagsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments_select".
+ */
+export interface CommentsSelect<T extends boolean = true> {
+  status?: T;
+  post?: T;
+  name?: T;
+  body?: T;
+  visitor?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -807,6 +881,20 @@ export interface SubscribersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search_select".
+ */
+export interface SearchSelect<T extends boolean = true> {
+  title?: T;
+  priority?: T;
+  doc?: T;
+  slug?: T;
+  excerpt?: T;
+  text?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -893,7 +981,7 @@ export interface SiteSetting {
   defaultOgImage?: (number | null) | Media;
   socials?:
     | {
-        platform: 'github' | 'itch' | 'youtube' | 'bluesky' | 'x' | 'mastodon' | 'steam' | 'linkedin';
+        platform: 'github' | 'itch' | 'youtube' | 'discord' | 'bluesky' | 'x' | 'mastodon' | 'steam' | 'linkedin';
         url: string;
         id?: string | null;
       }[]
@@ -1168,7 +1256,7 @@ export interface DownloadBlock {
  */
 export interface EmbedBlock {
   /**
-   * The iframe URL — e.g. https://www.shadertoy.com/embed/XXXX, a CodePen embed URL, or a hosted WebGL build.
+   * An https:// embed URL from Shadertoy, CodePen or itch.io (e.g. https://www.shadertoy.com/embed/XXXX). Other sites must be added to EMBED_EXTRA_ORIGINS first.
    */
   url: string;
   /**

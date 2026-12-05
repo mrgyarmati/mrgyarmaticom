@@ -174,6 +174,58 @@ export async function countProjectPosts(projectId: number): Promise<number> {
   return totalDocs
 }
 
+export type SearchHit = {
+  id: number
+  title: string
+  excerpt: string
+  href: string
+  kind: 'Post' | 'Project'
+}
+
+/** Full-text-ish search over the plugin-maintained index: every word must appear somewhere. */
+export async function searchSite(query: string): Promise<SearchHit[]> {
+  const payload = await client()
+  const { docs } = await payload.find({
+    collection: 'search',
+    depth: 0,
+    limit: 20,
+    sort: '-priority',
+    where: {
+      or: [{ title: { like: query } }, { excerpt: { like: query } }, { text: { like: query } }],
+    },
+    select: { title: true, excerpt: true, slug: true, doc: true },
+  })
+  return docs
+    .filter((d) => d.slug)
+    .map((d) => {
+      const isProject = d.doc.relationTo === 'projects'
+      return {
+        id: d.id,
+        title: d.title ?? '',
+        excerpt: d.excerpt ?? '',
+        href: `${isProject ? '/projects' : '/blog'}/${d.slug}`,
+        kind: isProject ? 'Project' : 'Post',
+      }
+    })
+}
+
+export type PublicComment = { id: number; name: string; body: string; createdAt: string }
+
+/** Approved comments for a post, oldest first. */
+export async function getComments(postId: number): Promise<PublicComment[]> {
+  const payload = await client()
+  const { docs } = await payload.find({
+    collection: 'comments',
+    depth: 0,
+    limit: 200,
+    pagination: false,
+    sort: 'createdAt',
+    where: { and: [{ post: { equals: postId } }, { status: { equals: 'approved' } }] },
+    select: { name: true, body: true, createdAt: true },
+  })
+  return docs.map(({ id, name, body, createdAt }) => ({ id, name, body, createdAt }))
+}
+
 /** Other posts worth reading next: same category first, then the most recent. */
 export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
   const categoryId = typeof post.category === 'object' ? post.category.id : post.category

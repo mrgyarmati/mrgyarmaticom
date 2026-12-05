@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PostGrid } from '@/components/cards'
+import { Comments } from '@/components/Comments'
 import { MediaImage, mediaSrc } from '@/components/MediaImage'
 import { RichText } from '@/components/RichText'
 import { Chip } from '@/components/ui'
@@ -204,6 +205,8 @@ export default async function PostPage({ params }: Props) {
           </div>
         </nav>
       )}
+
+      {post.allowComments !== false && post._status === 'published' && <Comments postId={post.id} />}
 
       {related.length > 0 && (
         <section className="wrap pb-20 md:pb-24" aria-labelledby="related-heading">

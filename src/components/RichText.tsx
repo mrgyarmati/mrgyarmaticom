@@ -22,6 +22,7 @@ import type {
 } from '@/payload-types'
 
 import { createHeadingIds, nodeText, populated, youtubeId } from '@/lib/content'
+import { isAllowedEmbed } from '@/lib/embeds'
 
 import { BeforeAfter } from './blocks/BeforeAfter'
 import { CodeBlock } from './blocks/Code'
@@ -247,7 +248,7 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
 
       embed: ({ node }) => {
         const { url, title, aspectRatio, caption } = node.fields
-        if (!/^https:\/\//.test(url)) return null
+        if (!isAllowedEmbed(url)) return null
         return (
           <figure>
             <Frame src={url} title={title} ratio={aspectRatio || '16/9'} />
