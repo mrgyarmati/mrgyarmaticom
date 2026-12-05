@@ -12,6 +12,7 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 
 import type {
+  AdBlock as AdBlockData,
   BeforeAfterBlock,
   CalloutBlock,
   CodeBlock as CodeBlockData,
@@ -24,6 +25,7 @@ import type {
 import { createHeadingIds, nodeText, populated, youtubeId } from '@/lib/content'
 import { isAllowedEmbed } from '@/lib/embeds'
 
+import { AdBlock } from './Ads'
 import { BeforeAfter } from './blocks/BeforeAfter'
 import { CodeBlock } from './blocks/Code'
 import { Gallery, type GalleryItem } from './blocks/Gallery'
@@ -33,6 +35,7 @@ import { MediaImage, mediaSrc } from './MediaImage'
 type NodeTypes =
   | DefaultNodeTypes
   | SerializedBlockNode<
+      | AdBlockData
       | BeforeAfterBlock
       | CalloutBlock
       | CodeBlockData
@@ -126,6 +129,8 @@ const converters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => 
     },
 
     blocks: {
+      ad: ({ node }) => <AdBlock {...node.fields} />,
+
       code: ({ node }) => <CodeBlock {...node.fields} />,
 
       gallery: ({ node }) => {

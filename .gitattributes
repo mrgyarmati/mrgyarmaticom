@@ -1,0 +1,4 @@
+# Keep LF line endings everywhere (Windows checkouts included) so tooling and diffs stay stable.
+* text=auto eol=lf
+*.png binary
+*.fig binary

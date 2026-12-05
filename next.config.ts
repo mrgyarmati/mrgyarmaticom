@@ -31,7 +31,10 @@ const umamiOrigin = origin(process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL)
 const plausibleOrigin = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
   ? origin(process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_URL || 'https://plausible.io/js/script.js')
   : null
-const googleEnabled = Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID)
+const adsenseEnabled = Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT)
+const googleEnabled =
+  adsenseEnabled || Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID)
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? 'https://challenges.cloudflare.com' : null
 
 const google = googleEnabled
   ? {
@@ -63,6 +66,40 @@ const google = googleEnabled
     }
   : { script: [], img: [], connect: [], frame: [] }
 
+// AdSense pulls its library, the consent message and the ads themselves from these Google hosts.
+// (The ad creatives render inside Google's own iframes, which carry their own policy.)
+const adsense = adsenseEnabled
+  ? {
+      script: [
+        'https://pagead2.googlesyndication.com',
+        'https://*.googlesyndication.com',
+        'https://*.doubleclick.net',
+        'https://www.googletagservices.com',
+        'https://*.adtrafficquality.google',
+        'https://fundingchoicesmessages.google.com',
+        'https://*.gstatic.com',
+      ],
+      img: [
+        'https://*.googlesyndication.com',
+        'https://*.gstatic.com',
+        'https://*.adtrafficquality.google',
+      ],
+      connect: [
+        'https://*.googlesyndication.com',
+        'https://*.adtrafficquality.google',
+        'https://fundingchoicesmessages.google.com',
+      ],
+      frame: [
+        'https://googleads.g.doubleclick.net',
+        'https://*.googlesyndication.com',
+        'https://www.google.com',
+        'https://*.adtrafficquality.google',
+        'https://fundingchoicesmessages.google.com',
+      ],
+      font: ['https://fonts.gstatic.com'],
+    }
+  : { script: [], img: [], connect: [], frame: [], font: [] }
+
 // Sites that post blocks may embed in an iframe. Keep in step with src/lib/embeds.ts.
 const embedFrames = [
   'https://www.youtube-nocookie.com',
@@ -81,13 +118,13 @@ const list = (...parts: (string | null | false | undefined)[]) => parts.filter(B
 
 const csp = [
   `default-src 'self'`,
-  `script-src ${list(`'self'`, `'unsafe-inline'`, isDev && `'unsafe-eval'`, umamiOrigin, plausibleOrigin, ...google.script)}`,
+  `script-src ${list(`'self'`, `'unsafe-inline'`, isDev && `'unsafe-eval'`, umamiOrigin, plausibleOrigin, turnstile, ...google.script, ...adsense.script)}`,
   `style-src 'self' 'unsafe-inline'`,
-  `img-src ${list(`'self'`, 'data:', 'blob:', mediaOrigin, ...google.img)}`,
+  `img-src ${list(`'self'`, 'data:', 'blob:', mediaOrigin, ...google.img, ...adsense.img)}`,
   `media-src ${list(`'self'`, mediaOrigin)}`,
-  `font-src 'self'`,
-  `connect-src ${list(`'self'`, umamiOrigin, plausibleOrigin, ...google.connect)}`,
-  `frame-src ${list(...embedFrames, ...google.frame)}`,
+  `font-src ${list(`'self'`, ...adsense.font)}`,
+  `connect-src ${list(`'self'`, umamiOrigin, plausibleOrigin, ...google.connect, ...adsense.connect)}`,
+  `frame-src ${list(...embedFrames, turnstile, ...google.frame, ...adsense.frame)}`,
   `object-src 'none'`,
   `base-uri 'self'`,
   `form-action 'self'`,

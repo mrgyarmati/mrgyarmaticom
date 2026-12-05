@@ -66,6 +66,26 @@ src/
   - Umami or Plausible — cookieless, so no banner.
   - Google Analytics 4 (`NEXT_PUBLIC_GA_ID`) and Google Ads (`NEXT_PUBLIC_GOOGLE_ADS_ID`) — these set cookies, so a consent banner appears and Google's tag is only requested after **Accept**. The footer gets a **Cookie settings** link to change the choice.
 
+## Adverts (AdSense)
+
+Off until `NEXT_PUBLIC_ADSENSE_CLIENT` (your `ca-pub-…` id) is set. Then:
+
+- **Fixed positions** — Admin → Site settings → **Ads**: tick *Show ads* and paste an ad unit ID for any of: home page, blog index, above a post, below a post. Empty field = no ad there.
+- **Inside a post** — add an **Ad** block in the editor. Give it its own ad unit ID, or leave it empty to use the default in-article unit from Site settings.
+- **Empty ads take no space.** A unit has no height, margin or label until Google reports it filled; unfilled units are hidden.
+- `/ads.txt` is generated from the publisher id.
+- **Consent.** Ads (and Analytics) load only after the visitor agrees. Google requires a *certified* consent message to serve personalised ads to UK/EEA/Swiss visitors, and this site's own banner is not one. Publish Google's message in AdSense → Privacy & messaging, then set `NEXT_PUBLIC_GOOGLE_CMP=1`: Google's message replaces the site banner. That mode follows Google's documented flow but has not been tested against a live AdSense account — check it after approval.
+- Vercel's free Hobby plan is for non-commercial sites; running ads means moving to Pro.
+
+## Comment spam
+
+Comments ask only for a name and the text, so the protection is layered rather than relying on identity:
+
+1. **Moderation** — nothing is public until you approve it, so spam never reaches readers.
+2. **Cloudflare Turnstile** (optional, free) — a human check that is invisible for most visitors. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; it then guards the comment and newsletter forms.
+3. **Automatic filters** — a hidden honeypot field, 3 comments per visitor per 10 minutes, at most 10 waiting comments per visitor, at most 3 links, duplicates dropped, plain text only.
+4. **Per post** — untick *Allow comments* to close a thread.
+
 ## Security
 
 What is in place:
@@ -90,7 +110,7 @@ Known limits, so nobody assumes more than there is:
 `vercel.json` already sets the install and build commands and the daily cron. The remaining steps need your accounts; the plan in `docs/` has the full walkthrough.
 
 1. **Neon** — create a project in an EU region and copy the *pooled* connection string → `DATABASE_URL`.
-2. **Cloudflare R2** — create a bucket and an API token (Object Read & Write, that bucket only), connect `media.mrgyarmati.com` as its public domain → the `S3_*` variables and `S3_PUBLIC_URL`. Vercel's filesystem is read-only, so production needs this.
+2. **Cloudflare R2** — create a bucket and an API token (Object Read & Write, that bucket only) → the `S3_*` variables. Vercel's filesystem is read-only, so production needs this. `S3_PUBLIC_URL` is optional: R2 only accepts a custom domain such as `media.mrgyarmati.com` when the domain's DNS is hosted on Cloudflare. Until then leave it empty and files are served through the site (`/api/media/file/…`).
 3. **Vercel** — import the GitHub repo, add every variable from `.env.example` (generate fresh `PAYLOAD_SECRET`, `PREVIEW_SECRET` and `CRON_SECRET`; set `NEXT_PUBLIC_SERVER_URL=https://mrgyarmati.com`), pick a function region near the database, deploy.
 4. **Domain** — add `mrgyarmati.com` and `www` in Vercel → Domains and create the DNS records it shows. Redirect `www` to the apex.
 5. **First login** — register the admin account at `/admin` straight away (the first account becomes the owner).

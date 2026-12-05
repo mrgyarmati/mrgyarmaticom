@@ -5452,6 +5452,43 @@
           "primaryKey": false,
           "notNull": false
         },
+        "ads_enabled": {
+          "name": "ads_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "ads_home": {
+          "name": "ads_home",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ads_blog": {
+          "name": "ads_blog",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ads_post_top": {
+          "name": "ads_post_top",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ads_post_bottom": {
+          "name": "ads_post_bottom",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ads_in_article": {
+          "name": "ads_in_article",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "about_heading": {
           "name": "about_heading",
           "type": "varchar",
@@ -6035,6 +6072,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "a17e4858-f4ca-4224-bac5-abfd0e827158",
+  "id": "b61153ad-fec7-4c2b-9a15-a9c2773cc592",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
