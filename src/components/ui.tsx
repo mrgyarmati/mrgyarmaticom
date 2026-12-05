@@ -32,7 +32,7 @@ export function SmartLink({
 }
 
 const buttonBase =
-  'inline-flex h-[50px] items-center justify-center gap-2.5 rounded-xl px-6 font-mono text-sm font-bold transition-colors disabled:opacity-40 disabled:pointer-events-none'
+  'inline-flex h-[50px] items-center justify-center gap-2.5 rounded-xl px-6 font-sans text-sm font-bold transition-colors disabled:opacity-40 disabled:pointer-events-none'
 
 const buttonKinds = {
   primary: 'bg-accent text-on-accent hover:brightness-110',
@@ -79,7 +79,7 @@ export function Chip({
   current?: boolean
 }) {
   const className = cx(
-    'inline-flex h-[34px] items-center gap-1.5 rounded-full border px-[11px] font-mono text-xs font-semibold whitespace-nowrap',
+    'inline-flex h-[34px] items-center gap-1.5 rounded-full border px-[11px] font-sans text-xs font-semibold whitespace-nowrap',
     chipTones[tone],
     href && 'transition-colors hover:border-line-strong hover:text-ink',
   )

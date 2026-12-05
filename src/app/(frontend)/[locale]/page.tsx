@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 
-import Image from 'next/image'
-
 import { AdPlacement } from '@/components/Ads'
 import { PostGrid, projectFacts } from '@/components/cards'
 import { Icon } from '@/components/Icons'
+import { Mascot } from '@/components/Mascot'
 import { MediaImage } from '@/components/MediaImage'
 import { NewsletterForm } from '@/components/NewsletterForm'
 import { ArrowLink, ButtonLink, Chip } from '@/components/ui'
@@ -79,29 +78,19 @@ export default async function HomePage({ params }: Props) {
           </div>
           <a
             href={to('/rss.xml')}
-            className="mt-7 inline-flex items-center gap-2 font-mono text-[13px] text-muted transition-colors hover:text-ink"
+            className="mt-7 inline-flex items-center gap-2 font-sans text-[13px] text-muted transition-colors hover:text-ink"
           >
             <Icon name="rss" size={14} />
             {dict.home.followRss}
           </a>
         </div>
 
-        <figure className="mx-auto w-full max-w-[428px] rounded-[28px] bg-cream p-3.5 lg:mr-0">
-          <Image
-            src="/mascot.png"
-            alt={dict.home.portraitAlt(settings.authorName)}
-            width={800}
-            height={800}
-            priority
-            sizes="(min-width: 480px) 400px, 90vw"
-            className="aspect-square w-full rounded-2xl object-cover"
-          />
-          {home.portraitCaption && (
-            <figcaption className="pt-3 text-center font-mono text-xs leading-6 font-semibold text-[#6e5a3e]">
-              {home.portraitCaption}
-            </figcaption>
-          )}
-        </figure>
+        <Mascot
+          alt={dict.home.portraitAlt(settings.authorName)}
+          caption={home.portraitCaption}
+          sizes="(min-width: 480px) 400px, 90vw"
+          className="mx-auto w-full max-w-[428px] lg:mr-0"
+        />
       </section>
 
       {/* Latest posts */}
@@ -197,16 +186,16 @@ export default async function HomePage({ params }: Props) {
       <section className="wrap pb-20 md:pb-28" aria-labelledby="newsletter-heading">
         <div className="flex flex-col gap-8 rounded-3xl bg-[#d63642] p-8 md:p-14 lg:flex-row lg:items-center lg:justify-between lg:px-16">
           <div className="max-w-[560px]">
-            <p className="font-mono text-xs leading-6 font-bold tracking-[0.2em] text-[#5c0f17] uppercase">
+            <p className="font-sans text-xs leading-6 font-bold tracking-[0.2em] text-navy/80 uppercase">
               {dict.newsletter.eyebrow}
             </p>
             <h2
               id="newsletter-heading"
-              className="mt-3.5 font-display text-[clamp(1.5rem,1.2rem+1.4vw,2rem)] leading-tight font-bold text-[#fff6ea]"
+              className="mt-3.5 font-display text-[clamp(1.75rem,1.3rem+1.8vw,2.375rem)] leading-none font-bold tracking-wide uppercase text-[#f1faee]"
             >
               {dict.newsletter.title}
             </h2>
-            <p className="mt-3.5 text-[15px] leading-6 text-[#fff6ea]">{dict.newsletter.intro}</p>
+            <p className="mt-3.5 text-[15px] leading-6 text-[#f1faee]">{dict.newsletter.intro}</p>
           </div>
           <NewsletterForm />
         </div>

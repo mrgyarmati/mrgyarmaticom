@@ -32,10 +32,10 @@ export function BeforeAfter({
         <Image src={before.src} alt={before.alt} fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
       </div>
 
-      <span className="absolute top-3 left-3 rounded-full bg-[#101318]/85 px-2.5 py-1 font-mono text-[11px] font-bold text-cream">
+      <span className="absolute top-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 font-sans text-[11px] font-bold text-cream">
         {before.label}
       </span>
-      <span className="absolute top-3 right-3 rounded-full bg-[#101318]/85 px-2.5 py-1 font-mono text-[11px] font-bold text-cream">
+      <span className="absolute top-3 right-3 rounded-full bg-navy/85 px-2.5 py-1 font-sans text-[11px] font-bold text-cream">
         {after.label}
       </span>
 

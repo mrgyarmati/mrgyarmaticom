@@ -56,7 +56,7 @@ export default async function SeriesPage({ params }: Props) {
             {posts.map((post, i) => (
               <li key={post.id} className="group relative flex gap-6 py-6">
                 <span
-                  className="w-10 shrink-0 pt-1 font-mono text-sm font-bold text-accent-text"
+                  className="w-10 shrink-0 pt-1 font-sans text-sm font-bold text-accent-text"
                   aria-hidden="true"
                 >
                   {String(post.seriesPart ?? i + 1).padStart(2, '0')}

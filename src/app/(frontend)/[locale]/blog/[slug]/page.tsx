@@ -110,7 +110,7 @@ export default async function PostPage({ params }: Props) {
             )}
           </nav>
 
-          <h1 className="mt-5 font-display text-[clamp(2rem,1.4rem+2.6vw,2.75rem)] leading-[1.14] font-bold tracking-[-0.02em] text-balance text-ink">
+          <h1 className="mt-5 font-display text-[clamp(2.25rem,1.5rem+3vw,3.25rem)] leading-[1.05] font-bold text-balance text-ink">
             {post.title}
           </h1>
 

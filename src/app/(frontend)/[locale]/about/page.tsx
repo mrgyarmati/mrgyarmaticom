@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
-import Image from 'next/image'
-
+import { Mascot } from '@/components/Mascot'
 import { mediaSrc } from '@/components/MediaImage'
 import { RichText } from '@/components/RichText'
 import { socialLabels } from '@/components/SiteChrome'
@@ -84,7 +83,7 @@ export default async function AboutPage({ params }: Props) {
         <div className="mt-12 flex flex-wrap gap-3.5">
           {settings.email && <ButtonLink href={`mailto:${settings.email}`}>{dict.sayHello}</ButtonLink>}
           {cv?.url && (
-            <a href={mediaSrc(cv.url)} download className="inline-flex h-[50px] items-center justify-center rounded-xl border border-line-strong px-6 font-mono text-sm font-bold text-ink transition-colors hover:bg-elevated">
+            <a href={mediaSrc(cv.url)} download className="inline-flex h-[50px] items-center justify-center rounded-xl border border-line-strong px-6 font-sans text-sm font-bold text-ink transition-colors hover:bg-elevated">
               {dict.cv}
             </a>
           )}
@@ -92,17 +91,11 @@ export default async function AboutPage({ params }: Props) {
       </div>
 
       <aside className="lg:justify-self-end">
-        <figure className="mx-auto w-full max-w-[340px] rounded-[28px] bg-cream p-3.5">
-          <Image
-            src="/mascot.png"
-            alt={getDictionary(locale).home.portraitAlt(settings.authorName)}
-            width={800}
-            height={800}
-            priority
-            sizes="320px"
-            className="aspect-square w-full rounded-2xl object-cover"
-          />
-        </figure>
+        <Mascot
+          alt={getDictionary(locale).home.portraitAlt(settings.authorName)}
+          sizes="320px"
+          className="mx-auto w-full max-w-[340px]"
+        />
         {socials.length > 0 && (
           <div className="mx-auto mt-8 max-w-[340px]">
             <h2 className="label-caps">{dict.elsewhere}</h2>
