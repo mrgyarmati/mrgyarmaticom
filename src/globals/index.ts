@@ -67,6 +67,7 @@ export const SiteSettings: GlobalConfig = {
                         { label: 'GitHub', value: 'github' },
                         { label: 'itch.io', value: 'itch' },
                         { label: 'YouTube', value: 'youtube' },
+                        { label: 'Discord', value: 'discord' },
                         { label: 'Bluesky', value: 'bluesky' },
                         { label: 'X', value: 'x' },
                         { label: 'Mastodon', value: 'mastodon' },

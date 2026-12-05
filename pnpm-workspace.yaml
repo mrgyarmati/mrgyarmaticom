@@ -2,3 +2,10 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# Security overrides for transitive dependencies with published advisories.
+# Re-check with `pnpm audit --prod` after each Payload/Next upgrade and drop any that are no longer needed.
+overrides:
+  cross-spawn: ^7.1.1
+  dompurify: ^3.5.0
+  happy-dom: ^21.0.4
