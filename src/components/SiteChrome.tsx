@@ -1,23 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { getNavigation, getSiteSettings } from '@/lib/queries'
-
+import { type Locale, localePath, localizeHref } from '@/i18n/config'
+import { getDictionary } from '@/i18n/dictionaries'
 import { needsConsent } from '@/lib/analytics'
+import { getNavigation, getSiteSettings } from '@/lib/queries'
 
 import { CookieSettingsButton } from './ConsentBanner'
 import { Icon } from './Icons'
+import { LanguageSwitch } from './LanguageSwitch'
 import { NavLinks } from './NavLinks'
 import { ThemeToggle } from './ThemeToggle'
 import { SmartLink } from './ui'
 
-const fallbackLinks = [
-  { label: 'Blog', href: '/blog' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'About', href: '/about' },
-]
-
-const socialLabels: Record<string, string> = {
+export const socialLabels: Record<string, string> = {
   github: 'GitHub',
   itch: 'itch.io',
   youtube: 'YouTube',
@@ -42,17 +38,25 @@ function Avatar({ size }: { size: number }) {
   )
 }
 
-export async function SiteHeader() {
-  const [settings, nav] = await Promise.all([getSiteSettings(), getNavigation()])
-  const links = nav.header?.length ? nav.header : fallbackLinks
+const iconButton =
+  'size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink'
+
+export async function SiteHeader({ locale }: { locale: Locale }) {
+  const [settings, nav] = await Promise.all([getSiteSettings(locale), getNavigation(locale)])
+  const dict = getDictionary(locale)
+  const links = nav.header
   const github = settings.socials?.find((s) => s.platform === 'github')?.url
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-page/90 backdrop-blur">
       <div className="wrap flex h-[72px] items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-3" aria-label={`${settings.siteName} — home`}>
+        <Link
+          href={localePath(locale, '/')}
+          className="flex items-center gap-3"
+          aria-label={`${settings.siteName} — ${dict.nav.home}`}
+        >
           <Avatar size={40} />
-          <span className="hidden min-[480px]:block">
+          <span className="hidden min-[520px]:block">
             <span className="block font-mono text-[15px] leading-6 font-bold text-ink">
               {settings.siteName}
             </span>
@@ -64,20 +68,21 @@ export async function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6">
+        <nav aria-label={dict.nav.main} className="flex items-center gap-3 sm:gap-6">
+          {/* Hrefs stay language-neutral here; NavLinks adds the prefix and the active state. */}
           <NavLinks links={links.map(({ label, href }) => ({ label, href }))} />
           <div className="flex items-center gap-0.5">
             <Link
-              href="/search"
-              className="grid size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink"
-              aria-label="Search"
+              href={localePath(locale, '/search')}
+              className={`grid ${iconButton}`}
+              aria-label={dict.nav.search}
             >
               <Icon name="search" />
             </Link>
             <a
-              href="/rss.xml"
-              className="hidden size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink sm:grid"
-              aria-label="RSS feed"
+              href={localePath(locale, '/rss.xml')}
+              className={`hidden sm:grid ${iconButton}`}
+              aria-label={dict.nav.rss}
             >
               <Icon name="rss" />
             </a>
@@ -86,13 +91,14 @@ export async function SiteHeader() {
                 href={github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink sm:grid"
+                className={`hidden sm:grid ${iconButton}`}
                 aria-label="GitHub"
               >
                 <Icon name="github" />
               </a>
             )}
             <ThemeToggle />
+            <LanguageSwitch />
           </div>
         </nav>
       </div>
@@ -111,9 +117,10 @@ function FooterColumn({ heading, children }: { heading: string; children: React.
 
 const footerLink = 'transition-colors hover:text-ink'
 
-export async function SiteFooter() {
-  const [settings, nav] = await Promise.all([getSiteSettings(), getNavigation()])
-  const links = nav.footer?.length ? nav.footer : fallbackLinks
+export async function SiteFooter({ locale }: { locale: Locale }) {
+  const [settings, nav] = await Promise.all([getSiteSettings(locale), getNavigation(locale)])
+  const dict = getDictionary(locale)
+  const links = nav.footer
   const socials = settings.socials ?? []
 
   return (
@@ -128,10 +135,10 @@ export async function SiteFooter() {
         </div>
         <div className="hidden lg:block" />
 
-        <FooterColumn heading="Explore">
+        <FooterColumn heading={dict.footer.explore}>
           {links.map(({ label, href }) => (
             <li key={href}>
-              <SmartLink href={href} className={footerLink}>
+              <SmartLink href={localizeHref(locale, href)} className={footerLink}>
                 {label}
               </SmartLink>
             </li>
@@ -139,7 +146,7 @@ export async function SiteFooter() {
         </FooterColumn>
 
         {socials.length > 0 && (
-          <FooterColumn heading="Elsewhere">
+          <FooterColumn heading={dict.footer.elsewhere}>
             {socials.map(({ platform, url }) => (
               <li key={url}>
                 <SmartLink href={url} className={footerLink}>
@@ -150,7 +157,7 @@ export async function SiteFooter() {
           </FooterColumn>
         )}
 
-        <FooterColumn heading="Say hello">
+        <FooterColumn heading={dict.footer.sayHello}>
           {settings.email && (
             <li>
               <a href={`mailto:${settings.email}`} className={footerLink}>
@@ -159,8 +166,8 @@ export async function SiteFooter() {
             </li>
           )}
           <li>
-            <a href="/rss.xml" className={footerLink}>
-              RSS feed
+            <a href={localePath(locale, '/rss.xml')} className={footerLink}>
+              {dict.footer.rss}
             </a>
           </li>
         </FooterColumn>
@@ -173,7 +180,7 @@ export async function SiteFooter() {
           </p>
           <p className="flex flex-wrap gap-x-6">
             {needsConsent && <CookieSettingsButton className="underline hover:text-ink" />}
-            <span>Built with Next.js and Payload CMS</span>
+            <span>{dict.footer.builtWith}</span>
           </p>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { articleEditor } from '@/fields/editor'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
 import { revalidateOnDelete, revalidatePublished } from '@/hooks/revalidate'
+import { localePath, toLocale } from '@/i18n/config'
 import { previewUrl } from '@/lib/preview'
 
 export const Projects: CollectionConfig = {
@@ -14,9 +15,11 @@ export const Projects: CollectionConfig = {
     group: 'Content',
     defaultColumns: ['title', 'stage', 'engine', '_status'],
     livePreview: {
-      url: ({ data }) => previewUrl(`/projects/${data?.slug}`),
+      url: ({ data, locale }) =>
+        previewUrl(localePath(toLocale(locale?.code), `/projects/${data?.slug}`)),
     },
-    preview: (data) => previewUrl(`/projects/${data?.slug}`),
+    preview: (data, { locale }) =>
+      previewUrl(localePath(toLocale(locale), `/projects/${data?.slug}`)),
   },
   access: {
     read: authenticatedOrPublished,
@@ -42,11 +45,12 @@ export const Projects: CollectionConfig = {
               name: 'blurb',
               type: 'textarea',
               required: true,
+              localized: true,
               maxLength: 300,
               admin: { description: 'Short pitch shown on cards and as the meta description.' },
             },
             { name: 'cover', type: 'upload', relationTo: 'media' },
-            { name: 'description', type: 'richText', editor: articleEditor },
+            { name: 'description', type: 'richText', editor: articleEditor, localized: true },
           ],
         },
         {
@@ -93,6 +97,7 @@ export const Projects: CollectionConfig = {
             {
               name: 'facts',
               type: 'array',
+              localized: true,
               maxRows: 4,
               labels: { singular: 'Fact', plural: 'Facts' },
               admin: { description: 'Headline numbers for the featured card, e.g. "Q1 2027" / "Demo target".' },

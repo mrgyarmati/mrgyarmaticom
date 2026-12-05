@@ -2,9 +2,12 @@
 
 import { useState } from 'react'
 
+import { useDictionary } from '@/i18n/client'
+
 import { Icon } from '../Icons'
 
 export function CopyButton({ text }: { text: string }) {
+  const dict = useDictionary().blocks
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -22,11 +25,11 @@ export function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={copy}
       className="grid size-8 place-items-center rounded-md text-code-muted transition-colors hover:text-code-ink"
-      aria-label={copied ? 'Copied' : 'Copy code'}
+      aria-label={copied ? dict.copied : dict.copy}
     >
       <Icon name={copied ? 'check' : 'copy'} size={14} />
       <span className="sr-only" aria-live="polite">
-        {copied ? 'Copied to clipboard' : ''}
+        {copied ? dict.copiedLong : ''}
       </span>
     </button>
   )

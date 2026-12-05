@@ -3,12 +3,15 @@
 import { useActionState } from 'react'
 
 import { subscribe, type SubscribeState } from '@/app/(frontend)/actions'
+import { useDictionary, useLocale } from '@/i18n/client'
 
 import { Turnstile } from './Turnstile'
 
 const initial: SubscribeState = { status: 'idle', message: '' }
 
 export function NewsletterForm() {
+  const locale = useLocale()
+  const dict = useDictionary().newsletter
   const [state, action, pending] = useActionState(subscribe, initial)
 
   if (state.status === 'ok') {
@@ -21,9 +24,10 @@ export function NewsletterForm() {
 
   return (
     <form action={action} className="w-full max-w-[416px]" noValidate>
+      <input type="hidden" name="locale" value={locale} />
       <div className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="newsletter-email" className="sr-only">
-          Email address
+          {dict.emailLabel}
         </label>
         <input
           id="newsletter-email"
@@ -50,7 +54,7 @@ export function NewsletterForm() {
           disabled={pending}
           className="h-[52px] rounded-xl bg-[#14181d] px-6 font-mono text-sm font-bold text-[#fff3e2] transition-opacity hover:opacity-90 focus-visible:outline-[#14181d] disabled:opacity-60"
         >
-          {pending ? 'Subscribing…' : 'Subscribe'}
+          {pending ? dict.subscribing : dict.subscribe}
         </button>
       </div>
       <Turnstile attempt={state.at} />

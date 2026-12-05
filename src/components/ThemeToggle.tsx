@@ -1,5 +1,7 @@
 'use client'
 
+import { useDictionary } from '@/i18n/client'
+
 import { Icon } from './Icons'
 
 /**
@@ -8,6 +10,7 @@ import { Icon } from './Icons'
  * server and client markup always match.
  */
 export function ThemeToggle() {
+  const dict = useDictionary()
   const toggle = () => {
     const root = document.documentElement
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
@@ -24,7 +27,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       className="grid size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink"
-      aria-label="Switch between dark and light theme"
+      aria-label={dict.nav.theme}
     >
       <Icon name="sun" className="hidden dark:block" />
       <Icon name="moon" className="dark:hidden" />

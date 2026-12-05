@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react'
 
+import { useDictionary } from '@/i18n/client'
 import { analytics, type Consent, consentMode } from '@/lib/analytics'
 import {
   loadAdsense,
@@ -32,6 +33,7 @@ export function GoogleCmpGate() {
  * "Accept" is chosen; "Decline" is remembered and is just as easy to pick.
  */
 export function ConsentBanner() {
+  const dict = useDictionary().consent
   // On the server (and during hydration) the choice is unknown, so nothing is shown —
   // this avoids flashing the banner at visitors who already chose.
   const consent = useSyncExternalStore<Consent | 'unknown' | null>(
@@ -57,12 +59,14 @@ export function ConsentBanner() {
     analytics.adsenseClient && 'AdSense',
   ].filter(Boolean)
   const purposes = [
-    analytics.gaId && 'count visits',
-    analytics.adsId && 'measure advertising',
-    analytics.adsenseClient && 'show adverts',
+    analytics.gaId && dict.purposes.analytics,
+    analytics.adsId && dict.purposes.ads,
+    analytics.adsenseClient && dict.purposes.adsense,
   ].filter(Boolean)
   const sentence = (items: unknown[]) =>
-    items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : String(items[0])
+    items.length > 1
+      ? `${items.slice(0, -1).join(', ')} ${dict.and} ${items.at(-1)}`
+      : String(items[0])
 
   const button =
     'h-11 rounded-xl px-5 font-mono text-sm font-bold transition-colors border border-line-strong text-ink hover:bg-elevated'
@@ -70,22 +74,20 @@ export function ConsentBanner() {
   return (
     <section
       role="region"
-      aria-label="Cookie consent"
+      aria-label={dict.region}
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[720px] rounded-2xl border border-line-strong bg-elevated p-5 shadow-[0_16px_48px_rgb(0_0_0/0.4)] sm:inset-x-6 sm:bottom-6"
     >
-      <h2 className="font-display text-lg font-semibold text-ink">Cookies</h2>
+      <h2 className="font-display text-lg font-semibold text-ink">{dict.title}</h2>
       <p className="small-copy mt-1.5">
-        With your permission this site uses Google {sentence(products)} cookies to{' '}
-        {sentence(purposes)}. Nothing is loaded unless you accept, and you can change your mind any
-        time from the footer.
+        {dict.body(sentence(products), sentence(purposes))}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         {/* Equal prominence for both choices. */}
         <button type="button" className={button} onClick={() => setConsent('denied')}>
-          Decline
+          {dict.decline}
         </button>
         <button type="button" className={button} onClick={() => setConsent('granted')}>
-          Accept
+          {dict.accept}
         </button>
       </div>
     </section>
@@ -94,9 +96,10 @@ export function ConsentBanner() {
 
 /** Footer link that reopens the banner so a choice can be changed or withdrawn. */
 export function CookieSettingsButton({ className }: { className?: string }) {
+  const label = useDictionary().footer.cookieSettings
   return (
     <button type="button" className={className} onClick={() => setConsent(null)}>
-      Cookie settings
+      {label}
     </button>
   )
 }
