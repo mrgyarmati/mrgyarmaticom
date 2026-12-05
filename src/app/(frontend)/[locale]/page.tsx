@@ -69,7 +69,7 @@ export default async function HomePage({ params }: Props) {
               ),
             )}
           </h1>
-          {home.intro && <p className="mt-7 max-w-[560px]">{home.intro}</p>}
+          {home.intro && <p className="mt-7 max-w-[560px] whitespace-pre-line">{home.intro}</p>}
           <div className="mt-7 flex flex-wrap gap-3.5">
             <ButtonLink href={to('/blog')}>{dict.home.readPosts}</ButtonLink>
             <ButtonLink href={to('/projects')} kind="ghost">
