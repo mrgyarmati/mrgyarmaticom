@@ -74,7 +74,9 @@ export default async function AboutPage({ params }: Props) {
                 <div key={group.id ?? group.group}>
                   <dt className="label-caps">{group.group}</dt>
                   <dd className="mt-2.5 flex flex-wrap gap-2.5">
-                    {group.items?.map((item) => <Chip key={item}>{item}</Chip>)}
+                    {group.items?.map((item) => (
+                      <Chip key={item}>{item}</Chip>
+                    ))}
                   </dd>
                 </div>
               ))}
@@ -83,9 +85,15 @@ export default async function AboutPage({ params }: Props) {
         )}
 
         <div className="mt-12 flex flex-wrap gap-3.5">
-          {settings.email && <ButtonLink href={`mailto:${settings.email}`}>{dict.sayHello}</ButtonLink>}
+          {settings.email && (
+            <ButtonLink href={`mailto:${settings.email}`}>{dict.sayHello}</ButtonLink>
+          )}
           {cv?.url && (
-            <a href={mediaSrc(cv.url)} download className="inline-flex h-[50px] items-center justify-center rounded-xl border border-line-strong px-6 font-sans text-sm font-bold text-ink transition-colors hover:bg-elevated">
+            <a
+              href={mediaSrc(cv.url)}
+              download
+              className="inline-flex h-[50px] items-center justify-center rounded-xl border border-line-strong px-6 font-sans text-sm font-bold text-ink transition-colors hover:bg-elevated"
+            >
               {dict.cv}
             </a>
           )}
@@ -93,28 +101,31 @@ export default async function AboutPage({ params }: Props) {
       </div>
 
       <aside className="lg:justify-self-end">
-        <Mascot
-          alt={getDictionary(locale).home.portraitAlt(settings.authorName)}
-          sizes="320px"
-          className="mx-auto w-full max-w-[340px]"
-        />
-        {socials.length > 0 && (
-          <div className="mx-auto mt-8 max-w-[340px]">
-            <h2 className="label-caps">{dict.elsewhere}</h2>
-            <ul className="mt-3 space-y-2.5 font-sans text-[15px]">
-              {socials.map(({ platform, url }) => (
-                <li key={url}>
-                  <SmartLink
-                    href={url}
-                    className="text-secondary transition-colors hover:text-ink"
-                  >
-                    {socialLabels[platform] ?? platform}
-                  </SmartLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* Stays in view while the text scrolls, like the contents list on a post (desktop only). */}
+        <div className="lg:sticky lg:top-24">
+          <Mascot
+            alt={getDictionary(locale).home.portraitAlt(settings.authorName)}
+            sizes="320px"
+            className="mx-auto w-full max-w-[340px]"
+          />
+          {socials.length > 0 && (
+            <div className="mx-auto mt-8 max-w-[340px]">
+              <h2 className="label-caps">{dict.elsewhere}</h2>
+              <ul className="mt-3 space-y-2.5 font-sans text-[15px]">
+                {socials.map(({ platform, url }) => (
+                  <li key={url}>
+                    <SmartLink
+                      href={url}
+                      className="text-secondary transition-colors hover:text-ink"
+                    >
+                      {socialLabels[platform] ?? platform}
+                    </SmartLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </aside>
     </div>
   )
