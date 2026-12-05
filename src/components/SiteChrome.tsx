@@ -57,11 +57,11 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
         >
           <Avatar size={40} />
           <span className="hidden min-[520px]:block">
-            <span className="block font-mono text-[15px] leading-6 font-bold text-ink">
+            <span className="block font-display text-[1.375rem] leading-6 font-bold tracking-wide text-ink uppercase">
               {settings.siteName}
             </span>
             {settings.tagline && (
-              <span className="hidden font-mono text-[11px] leading-4 text-muted sm:block">
+              <span className="hidden font-sans text-xs leading-4 text-muted sm:block">
                 {settings.tagline}
               </span>
             )}
@@ -129,7 +129,9 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         <div className="max-w-[340px]">
           <div className="flex items-center gap-2.5">
             <Avatar size={32} />
-            <span className="font-mono text-[15px] font-bold text-ink">{settings.siteName}</span>
+            <span className="font-display text-xl font-bold tracking-wide text-ink uppercase">
+              {settings.siteName}
+            </span>
           </div>
           {settings.description && <p className="small-copy mt-4">{settings.description}</p>}
         </div>

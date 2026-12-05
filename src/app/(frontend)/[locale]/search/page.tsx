@@ -60,7 +60,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
             maxLength={MAX_QUERY}
             placeholder={dict.placeholder}
             autoComplete="off"
-            className="h-[50px] min-w-0 flex-1 rounded-xl border border-line-strong bg-card px-4 font-mono text-sm text-ink placeholder:text-muted"
+            className="h-[50px] min-w-0 flex-1 rounded-xl border border-line-strong bg-card px-4 font-sans text-sm text-ink placeholder:text-muted"
           />
           <button type="submit" className={buttonClass('primary')}>
             <Icon name="search" />

@@ -115,14 +115,29 @@ Files: `E:\SortIt\MrGyarmati\itch\` — `mrgyarmati-itch-header.png` (960 × 240
 1. **Settings → Profile**: Display name `Mr. Gyarmati`; avatar `MrGyarmati Profile Image.png`.
 2. On your profile page, click **Edit theme**:
 
+| Setting       | Value                                                                           | Why                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Header image  | `mrgyarmati-itch-header@2x.png` (use the 960 px one if itch shows it too large) | Red brand banner with wordmark and mascot                                                                               |
+| Background    | `#031D2B` Deep Navy                                                             | Game covers stand out on dark                                                                                           |
+| Text          | `#F1FAEE` Off-white                                                             |                                                                                                                         |
+| Links         | `#FF8A93`                                                                       | Brand red lightened for contrast on navy (same as the website's dark theme); `#E63946` is too dark there for small text |
+| Borders       | `#13506D` Hoodie Blue                                                           |                                                                                                                         |
+| Font          | Rajdhani if itch offers it, otherwise keep Lato                                 |                                                                                                                         |
+| Corner radius | 4 px                                                                            | Matches the website cards                                                                                               |
+
+3. **Game pages** (Edit theme on a game page): brand frame outside, a dark content column so the dark screenshots and trailer blend in.
+
 | Setting | Value | Why |
 | --- | --- | --- |
-| Header image | `mrgyarmati-itch-header@2x.png` (use the 960 px one if itch shows it too large) | Red brand banner with wordmark and mascot |
-| Background | `#031D2B` Deep Navy | Game covers stand out on dark |
+| BG | `#031D2B` Deep Navy | Brand frame, same as the profile |
+| BG 2 | `#0B2A3C` | Content column: a step lighter than the frame, dark enough for game screenshots |
+| BG2 Alpha | 100 % (lower to ~90 % only if you add a background image) | |
 | Text | `#F1FAEE` Off-white | |
-| Links | `#FF8A93` | Brand red lightened for contrast on navy (same as the website's dark theme); `#E63946` is too dark there for small text |
-| Borders | `#13506D` Hoodie Blue | |
-| Font | Rajdhani if itch offers it, otherwise keep Lato | |
-| Corner radius | 4 px | Matches the website cards |
-
-3. Game pages: use the same colours, and put the header image style (red, Rajdhani title) on each game's own banner so the store page and profile match.
+| Link | `#FF8A93` | Same link colour everywhere |
+| Headers | `#FAE3B0` Cream | Titles pop without fighting the red buttons |
+| Buttons | `#E63946` Gyarmati Red | Download / Buy is the one red thing on the page |
+| Font | Rajdhani for headers; body Inter if listed, else Lato | Rajdhani is hard to read in long paragraphs |
+| Size | Medium (Large only if the body font stays Rajdhani) | |
+| Screenshots | Auto (right column) | |
+| Banner | The game's own logo/key art, 960 px wide | The game keeps its identity; the frame keeps yours |
+| Background | Empty, or a darkened, blurred screenshot | |
