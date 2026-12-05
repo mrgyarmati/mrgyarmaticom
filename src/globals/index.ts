@@ -117,6 +117,38 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: 'Ads',
+          name: 'ads',
+          description:
+            'AdSense ad units. These only do anything once NEXT_PUBLIC_ADSENSE_CLIENT is set in the hosting environment. Paste the ad unit ID (digits) from AdSense; leave a position empty for no ad there. An unfilled ad takes up no space.',
+          fields: [
+            { name: 'enabled', label: 'Show ads', type: 'checkbox', defaultValue: false },
+            ...(
+              [
+                ['home', 'Home page — below the latest posts'],
+                ['blog', 'Blog index — below the post list'],
+                ['postTop', 'Post — above the article'],
+                ['postBottom', 'Post — below the article'],
+                ['inArticle', 'Default unit for "Ad" blocks placed inside posts'],
+              ] as const
+            ).map(
+              ([name, label]): Field => ({
+                name,
+                label,
+                type: 'text',
+                admin: {
+                  placeholder: '1234567890',
+                  condition: (_, sibling) => Boolean(sibling?.enabled),
+                },
+                validate: (value: unknown) =>
+                  !value || (typeof value === 'string' && /^[0-9]{6,20}$/.test(value))
+                    ? true
+                    : 'An ad unit ID is digits only, e.g. 1234567890.',
+              }),
+            ),
+          ],
+        },
+        {
           label: 'About page',
           name: 'about',
           fields: [

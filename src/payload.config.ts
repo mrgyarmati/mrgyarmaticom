@@ -129,6 +129,8 @@ export default buildConfig({
       config: {
         endpoint: process.env.S3_ENDPOINT,
         region: process.env.S3_REGION || 'auto',
+        // R2 addresses buckets by path (https://<account>.r2.cloudflarestorage.com/<bucket>).
+        forcePathStyle: true,
         credentials: {
           accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',

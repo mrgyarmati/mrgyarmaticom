@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PostGrid } from '@/components/cards'
+import { AdPlacement } from '@/components/Ads'
 import { Comments } from '@/components/Comments'
 import { MediaImage, mediaSrc } from '@/components/MediaImage'
 import { RichText } from '@/components/RichText'
@@ -174,7 +175,9 @@ export default async function PostPage({ params }: Props) {
         </aside>
 
         <div className="min-w-0">
+          <AdPlacement place="postTop" />
           <RichText data={post.content} />
+          <AdPlacement place="postBottom" />
         </div>
         <div className="hidden lg:block" />
       </div>
