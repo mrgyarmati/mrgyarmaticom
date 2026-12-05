@@ -7,14 +7,14 @@ test.describe('Public site', () => {
     await page.goto('/')
     await expect(page).toHaveTitle(/Mr\. Gyarmati/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Legutóbbi írások' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'A blogról' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'hu')
   })
 
   test('the English version lives under /en and the switch keeps the page', async ({ page }) => {
     await page.goto('/en')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
-    await expect(page.getByRole('heading', { name: 'Latest writing' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'From the Blog' })).toBeVisible()
     await page.goto('/en/blog')
     await page.getByRole('link', { name: 'Váltás magyar nyelvre' }).click()
     await expect(page).toHaveURL(new RegExp('/blog$'))
