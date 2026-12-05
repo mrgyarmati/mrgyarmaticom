@@ -11,7 +11,12 @@ type Props = { params: Promise<{ locale: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = toLocale((await params).locale)
   const dict = getDictionary(locale).blog
-  return pageMetadata({ locale, title: dict.metaTitle, description: dict.intro, path: '/blog' })
+  return pageMetadata({
+    locale,
+    title: dict.metaTitle,
+    description: dict.metaDescription,
+    path: '/blog',
+  })
 }
 
 export default async function BlogPage({ params }: Props) {
