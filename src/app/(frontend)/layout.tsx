@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import React from 'react'
 
+import { Analytics } from '@/components/Analytics'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome'
 import { mediaUrl } from '@/lib/content'
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <Analytics />
       </body>
     </html>
   )

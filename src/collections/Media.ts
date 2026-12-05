@@ -37,7 +37,17 @@ export const Media: CollectionConfig = {
   upload: {
     // Local disk in development; replaced by Cloudflare R2 when S3_BUCKET is set (see payload.config.ts).
     staticDir: path.resolve(dirname, '../../media'),
-    mimeTypes: ['image/*', 'video/mp4', 'video/webm', 'application/pdf'],
+    // Explicit raster types only: SVG can carry script, so it is deliberately not accepted.
+    mimeTypes: [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/avif',
+      'image/gif',
+      'video/mp4',
+      'video/webm',
+      'application/pdf',
+    ],
     focalPoint: true,
     adminThumbnail: 'thumbnail',
     imageSizes: [

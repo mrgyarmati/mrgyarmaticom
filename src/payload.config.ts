@@ -1,10 +1,12 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { searchPlugin } from '@payloadcms/plugin-search'
 import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Comments } from './collections/Comments'
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { Projects } from './collections/Projects'
@@ -13,16 +15,33 @@ import { Categories, Series, Tags } from './collections/Taxonomies'
 import { Users } from './collections/Users'
 import { simpleEditor } from './fields/editor'
 import { Navigation, SiteSettings } from './globals'
+import { plainText } from './lib/content'
 import { serverUrl } from './lib/preview'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const isProduction = process.env.NODE_ENV === 'production'
+
+// Refuse to run a production server with a missing or guessable signing secret.
+// (`next build` also runs with NODE_ENV=production, so the check is skipped for the build phase.)
+const secret = process.env.PAYLOAD_SECRET || ''
+if (isProduction && process.env.NEXT_PHASE !== 'phase-production-build' && secret.length < 32) {
+  throw new Error('PAYLOAD_SECRET must be set to a random string of at least 32 characters.')
+}
 
 // Media goes to Cloudflare R2 (S3-compatible) once the bucket is configured; local disk otherwise.
 const useR2 = Boolean(process.env.S3_BUCKET)
 
 export default buildConfig({
   serverURL: serverUrl,
+  // Only the site itself may call the API from a browser or send it authenticated requests.
+  cors: [serverUrl],
+  csrf: [serverUrl],
+  // The site uses the Local API and REST only; GraphQL would just be unused attack surface.
+  graphQL: { disable: true },
+  // Cap how deep relationships can be expanded through the public API.
+  maxDepth: 4,
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' — mrgyarmati.com' },
@@ -37,10 +56,10 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Posts, Projects, Series, Categories, Tags, Media, Users, Subscribers],
+  collections: [Posts, Projects, Series, Categories, Tags, Comments, Media, Users, Subscribers],
   globals: [SiteSettings, Navigation],
   editor: simpleEditor,
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
@@ -50,7 +69,46 @@ export default buildConfig({
     },
   }),
   sharp,
+  // Scheduled publishing runs as a queued job. The runner endpoint (/api/payload-jobs/run) is
+  // called by the hosting cron with `Authorization: Bearer $CRON_SECRET`; nobody else may trigger it.
+  jobs: {
+    tasks: [],
+    access: {
+      run: ({ req }) => {
+        if (req.user?.role === 'admin') return true
+        const expected = process.env.CRON_SECRET
+        return Boolean(expected) && req.headers.get('authorization') === `Bearer ${expected}`
+      },
+    },
+  },
   plugins: [
+    // Keeps a flat, public `search` collection in step with published posts and projects.
+    searchPlugin({
+      collections: ['posts', 'projects'],
+      defaultPriorities: { posts: 20, projects: 10 },
+      searchOverrides: {
+        admin: { group: 'Admin' },
+        access: {
+          read: () => true,
+          create: () => false,
+          update: () => false,
+          delete: ({ req }) => Boolean(req.user),
+        },
+        fields: ({ defaultFields }) => [
+          ...defaultFields,
+          { name: 'slug', type: 'text', index: true, admin: { readOnly: true } },
+          { name: 'excerpt', type: 'textarea', admin: { readOnly: true } },
+          { name: 'text', type: 'textarea', admin: { readOnly: true, hidden: true } },
+        ],
+      },
+      beforeSync: ({ originalDoc, searchDoc }) => ({
+        ...searchDoc,
+        slug: originalDoc.slug,
+        excerpt: originalDoc.excerpt ?? originalDoc.blurb ?? '',
+        // Body text, capped so one long post cannot bloat the index.
+        text: plainText(originalDoc.content ?? originalDoc.description).slice(0, 20000),
+      }),
+    }),
     s3Storage({
       enabled: useR2,
       bucket: process.env.S3_BUCKET || '',

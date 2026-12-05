@@ -6,10 +6,115 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
+const isDev = process.env.NODE_ENV !== 'production'
+
+/** Origin of a URL from the environment, or null when unset/invalid. */
+function origin(value: string | undefined): string | null {
+  if (!value) return null
+  try {
+    return new URL(value).origin
+  } catch {
+    return null
+  }
+}
+
 // Public R2 domain (e.g. https://media.mrgyarmati.com), when media is served from the bucket.
-const mediaHost = process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL) : null
+const mediaOrigin = origin(process.env.S3_PUBLIC_URL)
+const mediaHost = mediaOrigin ? new URL(mediaOrigin) : null
+
+// ---- Content Security Policy ------------------------------------------------
+// Pages are statically rendered, so nonces are not available (they need a per-request render);
+// Next.js's own inline bootstrap scripts therefore require 'unsafe-inline'. The policy still
+// pins every *external* script, frame, connection and form target to an explicit allowlist.
+
+const umamiOrigin = origin(process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL)
+const plausibleOrigin = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
+  ? origin(process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_URL || 'https://plausible.io/js/script.js')
+  : null
+const googleEnabled = Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID)
+
+const google = googleEnabled
+  ? {
+      script: [
+        'https://*.googletagmanager.com',
+        'https://googleads.g.doubleclick.net',
+        'https://www.googleadservices.com',
+        'https://www.google.com',
+      ],
+      img: [
+        'https://*.google-analytics.com',
+        'https://*.googletagmanager.com',
+        'https://*.doubleclick.net',
+        'https://*.google.com',
+        'https://*.google.co.uk',
+        'https://www.googleadservices.com',
+        'https://pagead2.googlesyndication.com',
+      ],
+      connect: [
+        'https://*.google-analytics.com',
+        'https://*.analytics.google.com',
+        'https://*.googletagmanager.com',
+        'https://*.doubleclick.net',
+        'https://*.google.com',
+        'https://www.googleadservices.com',
+        'https://pagead2.googlesyndication.com',
+      ],
+      frame: ['https://td.doubleclick.net', 'https://www.googletagmanager.com'],
+    }
+  : { script: [], img: [], connect: [], frame: [] }
+
+// Sites that post blocks may embed in an iframe. Keep in step with src/lib/embeds.ts.
+const embedFrames = [
+  'https://www.youtube-nocookie.com',
+  'https://www.shadertoy.com',
+  'https://codepen.io',
+  'https://itch.io',
+  'https://*.itch.zone',
+  'https://*.itch.io',
+  ...(process.env.EMBED_EXTRA_ORIGINS || '')
+    .split(',')
+    .map((s) => origin(s.trim()))
+    .filter((s): s is string => Boolean(s)),
+]
+
+const list = (...parts: (string | null | false | undefined)[]) => parts.filter(Boolean).join(' ')
+
+const csp = [
+  `default-src 'self'`,
+  `script-src ${list(`'self'`, `'unsafe-inline'`, isDev && `'unsafe-eval'`, umamiOrigin, plausibleOrigin, ...google.script)}`,
+  `style-src 'self' 'unsafe-inline'`,
+  `img-src ${list(`'self'`, 'data:', 'blob:', mediaOrigin, ...google.img)}`,
+  `media-src ${list(`'self'`, mediaOrigin)}`,
+  `font-src 'self'`,
+  `connect-src ${list(`'self'`, umamiOrigin, plausibleOrigin, ...google.connect)}`,
+  `frame-src ${list(...embedFrames, ...google.frame)}`,
+  `object-src 'none'`,
+  `base-uri 'self'`,
+  `form-action 'self'`,
+  // 'self' (not 'none') so the admin panel's Live Preview can frame the site.
+  `frame-ancestors 'self'`,
+  !isDev && 'upgrade-insecure-requests',
+]
+  .filter(Boolean)
+  .join('; ')
+
+const baseHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+  },
+  // HTTPS only, for two years. Not sent in development (http://localhost).
+  ...(isDev
+    ? []
+    : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]),
+]
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [
@@ -28,14 +133,31 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: '/(.*)', headers: baseHeaders },
+      // Public site: full policy.
       {
         source: '/((?!admin|api).*)',
+        headers: [{ key: 'Content-Security-Policy', value: csp }],
+      },
+      // Admin panel: Payload manages its own scripts; just forbid framing by other sites.
+      {
+        source: '/admin/:path*',
         headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'Content-Security-Policy', value: `frame-ancestors 'self'` },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       },
+      // Uploaded files opened directly can never run script or load anything.
+      {
+        source: '/api/media/file/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: `default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; sandbox`,
+          },
+        ],
+      },
+      { source: '/api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
     ]
   },
   webpack: (webpackConfig) => {
