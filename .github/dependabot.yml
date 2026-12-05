@@ -12,6 +12,9 @@ updates:
         patterns: ['payload', '@payloadcms/*']
       next:
         patterns: ['next', 'eslint-config-next']
+      # react and react-dom must always be the same version.
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       dev-tooling:
         dependency-type: development
         update-types: [minor, patch]
