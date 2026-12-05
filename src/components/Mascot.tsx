@@ -1,8 +1,9 @@
 import Image from 'next/image'
 
 /**
- * The brand mascot in its standard setting (docs/BRAND.md §2): the transparent artwork on
- * Gyarmati Red with the cream ring behind the head, in a cream frame with an optional caption.
+ * The brand mascot, shown as the bare transparent artwork directly on the page background
+ * (docs/BRAND.md §2: "Mascot without background — on cream or dark-navy backgrounds"),
+ * with an optional caption underneath.
  */
 export function Mascot({
   alt,
@@ -17,24 +18,18 @@ export function Mascot({
   className?: string
 }) {
   return (
-    <figure className={`rounded-[28px] bg-cream p-3.5 ${className}`}>
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-brand-red">
-        <div
-          aria-hidden="true"
-          className="absolute top-[7%] left-1/2 aspect-square w-[66%] -translate-x-1/2 rounded-full bg-cream"
-        />
-        <Image
-          src="/mrgyarmati-mascot-transparent.png"
-          alt={alt}
-          width={1024}
-          height={1024}
-          priority
-          sizes={sizes}
-          className="relative size-full object-contain"
-        />
-      </div>
+    <figure className={className}>
+      <Image
+        src="/mrgyarmati-mascot-transparent.png"
+        alt={alt}
+        width={1024}
+        height={1024}
+        priority
+        sizes={sizes}
+        className="aspect-square w-full object-contain"
+      />
       {caption && (
-        <figcaption className="pt-3 text-center font-sans text-xs leading-6 font-semibold text-navy">
+        <figcaption className="pt-2 text-center font-sans text-xs leading-6 font-medium text-muted">
           {caption}
         </figcaption>
       )}
