@@ -111,6 +111,9 @@ export default buildConfig({
     }),
     s3Storage({
       enabled: useR2,
+      // The plugin adds its own columns to `media`. Insert them even when storage is switched off
+      // (local development), so the database schema and migrations are identical everywhere.
+      alwaysInsertFields: true,
       bucket: process.env.S3_BUCKET || '',
       collections: {
         media: {
