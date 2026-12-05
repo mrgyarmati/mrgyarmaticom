@@ -111,7 +111,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('hu' | 'en') | ('hu' | 'en')[];
   globals: {
     'site-settings': SiteSetting;
     navigation: Navigation;
@@ -120,7 +120,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
   };
-  locale: null;
+  locale: 'hu' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };

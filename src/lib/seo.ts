@@ -2,14 +2,24 @@ import type { Metadata } from 'next'
 
 import type { Media } from '@/payload-types'
 
+import { defaultLocale, htmlLang, type Locale, localePath, locales, ogLocale } from '@/i18n/config'
+
 import { populated } from './content'
 import { serverUrl } from './preview'
 
-/** Canonical URL plus the RSS link. Next.js replaces `alternates` wholesale, so every page sets both. */
-export function alternates(path: string): Metadata['alternates'] {
+/**
+ * Canonical URL, the same page in the other language (hreflang) and the RSS link.
+ * `path` is language-neutral (`/blog/some-post`). Next.js replaces `alternates` wholesale,
+ * so every page sets all three.
+ */
+export function alternates(locale: Locale, path: string): Metadata['alternates'] {
   return {
-    canonical: path,
-    types: { 'application/rss+xml': '/rss.xml' },
+    canonical: localePath(locale, path),
+    languages: {
+      ...Object.fromEntries(locales.map((l) => [htmlLang[l], localePath(l, path)])),
+      'x-default': localePath(defaultLocale, path),
+    },
+    types: { 'application/rss+xml': localePath(locale, '/rss.xml') },
   }
 }
 
@@ -25,6 +35,7 @@ export function socialImage(media: number | Media | null | undefined): string | 
 }
 
 export function pageMetadata({
+  locale,
   title,
   description,
   path,
@@ -32,8 +43,10 @@ export function pageMetadata({
   type = 'website',
   publishedTime,
 }: {
+  locale: Locale
   title: string
   description?: string | null
+  /** Language-neutral path, e.g. `/blog/some-post`. */
   path: string
   image?: string
   type?: 'website' | 'article'
@@ -42,12 +55,14 @@ export function pageMetadata({
   return {
     title,
     description: description ?? undefined,
-    alternates: alternates(path),
+    alternates: alternates(locale, path),
     openGraph: {
       type,
       title,
       description: description ?? undefined,
-      url: path,
+      url: localePath(locale, path),
+      locale: ogLocale[locale],
+      alternateLocale: locales.filter((l) => l !== locale).map((l) => ogLocale[l]),
       ...(image ? { images: [{ url: image }] } : {}),
       ...(type === 'article' && publishedTime ? { publishedTime } : {}),
     },

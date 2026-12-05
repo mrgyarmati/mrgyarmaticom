@@ -5,6 +5,10 @@
  *
  *   pnpm seed
  *
+ * The sample posts and projects are written in English only; the Hungarian site shows them
+ * through the language fallback. Interface texts (site settings, menus, categories) are seeded
+ * in both languages.
+ *
  * Refuses to run if posts already exist. Never creates users — register the first
  * admin yourself at /admin.
  */
@@ -12,6 +16,8 @@ import type { Payload } from 'payload'
 
 import config from '@payload-config'
 import path from 'path'
+
+import { siteDefaults } from '@/i18n/site-defaults'
 import { getPayload } from 'payload'
 import { fileURLToPath } from 'url'
 
@@ -69,6 +75,7 @@ async function upload(payload: Payload, file: string, alt: string, caption?: str
     data: { alt, caption },
     filePath: path.join(assets, file),
     context,
+    locale: 'en',
   })
   return media.id
 }
@@ -97,14 +104,28 @@ async function seed() {
 
   payload.logger.info('Seeding taxonomies…')
   const category: Record<string, number> = {}
-  for (const [name, description] of [
-    ['Devlog', 'Progress notes from whatever is currently being built.'],
-    ['Tutorial', 'Step-by-step write-ups with working code.'],
-    ['Postmortem', 'What went right, what went wrong, and what it cost.'],
-    ['Tech Art', 'Shaders, lighting and the art of faking it.'],
-    ['News', 'Releases, updates and announcements.'],
+  for (const [name, description, huName, huDescription] of [
+    ['Devlog', 'Progress notes from whatever is currently being built.', 'Fejlesztői napló', 'Jegyzetek arról, ami éppen készül.'],
+    ['Tutorial', 'Step-by-step write-ups with working code.', 'Útmutató', 'Lépésről lépésre, működő kóddal.'],
+    ['Postmortem', 'What went right, what went wrong, and what it cost.', 'Utólagos elemzés', 'Mi ment jól, mi ment félre, és mibe került.'],
+    ['Tech Art', 'Shaders, lighting and the art of faking it.', 'Tech art', 'Shaderek, fények és a trükközés művészete.'],
+    ['News', 'Releases, updates and announcements.', 'Hírek', 'Megjelenések, frissítések és bejelentések.'],
   ]) {
-    category[name] = (await payload.create({ collection: 'categories', data: { name, description, slug: '' }, context })).id
+    // The slug comes from the English name, so URLs are the same in both languages.
+    const created = await payload.create({
+      collection: 'categories',
+      locale: 'en',
+      data: { name, description, slug: '' },
+      context,
+    })
+    await payload.update({
+      collection: 'categories',
+      id: created.id,
+      locale: 'hu',
+      data: { name: huName, description: huDescription },
+      context,
+    })
+    category[name] = created.id
   }
 
   const tag: Record<string, number> = {}
@@ -116,6 +137,7 @@ async function seed() {
   const ember = await payload.create({
     collection: 'projects',
     context,
+    locale: 'en',
     data: {
       title: 'Ember Hollow',
       slug: '',
@@ -140,6 +162,7 @@ async function seed() {
   const crate = await payload.create({
     collection: 'projects',
     context,
+    locale: 'en',
     data: {
       title: 'Crate Expectations',
       slug: '',
@@ -160,6 +183,7 @@ async function seed() {
   await payload.create({
     collection: 'projects',
     context,
+    locale: 'en',
     data: {
       title: 'Voxelfield',
       slug: '',
@@ -177,6 +201,7 @@ async function seed() {
   const series = await payload.create({
     collection: 'series',
     context,
+    locale: 'en',
     data: {
       title: 'Building Ember Hollow',
       slug: '',
@@ -190,6 +215,7 @@ async function seed() {
   await payload.create({
     collection: 'posts',
     context,
+    locale: 'en',
     data: {
       title: 'Behavior trees without the textbook tone',
       slug: '',
@@ -224,6 +250,7 @@ async function seed() {
   await payload.create({
     collection: 'posts',
     context,
+    locale: 'en',
     data: {
       title: 'Postmortem: shipping Crate Expectations in 9 weekends',
       slug: '',
@@ -249,6 +276,7 @@ async function seed() {
   await payload.create({
     collection: 'posts',
     context,
+    locale: 'en',
     data: {
       title: 'Lighting 2D sprites with normal maps in Godot',
       slug: '',
@@ -279,6 +307,7 @@ async function seed() {
   await payload.create({
     collection: 'posts',
     context,
+    locale: 'en',
     data: {
       title: 'Wall jumps, coyote time, and 200 ms of forgiveness',
       slug: '',
@@ -321,8 +350,9 @@ async function seed() {
   await payload.updateGlobal({
     slug: 'site-settings',
     context,
+    locale: 'en',
     data: {
-      siteName: 'mrgyarmati.com',
+      siteName: 'Mr. Gyarmati',
       tagline: 'games, built in public',
       description: 'Devlogs, tutorials and postmortems from a one-person game studio in London.',
       authorName: 'Peter Gyarmati',
@@ -358,6 +388,7 @@ async function seed() {
   await payload.updateGlobal({
     slug: 'navigation',
     context,
+    locale: 'en',
     data: {
       header: [
         { label: 'Blog', href: '/blog' },
@@ -369,6 +400,49 @@ async function seed() {
         { label: 'Projects', href: '/projects' },
         { label: 'Series', href: `/series/${series.slug}` },
         { label: 'About', href: '/about' },
+      ],
+    },
+  })
+
+  // Hungarian versions of the interface texts (the default language of the site).
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    context,
+    locale: 'hu',
+    data: {
+      tagline: siteDefaults.hu.tagline,
+      description: siteDefaults.hu.description,
+      home: {
+        ...siteDefaults.hu.home,
+        intro:
+          'Gyarmati Péter vagyok, egyszemélyes játékstúdió. Itt készülnek az olyan játékaim, mint az Ember Hollow, a nyilvánosság előtt, a kóddal együtt.',
+      },
+      about: {
+        heading: siteDefaults.hu.about.heading,
+        bio: doc(
+          p('Péter vagyok, játékfejlesztő Londonban. Esténként és hétvégén kis játékokat készítek, és leírom, hogyan működik egy-egy részük — azt is, ami jól sikerült, és azt is, ami nem.'),
+          p('Ez az oldal a jegyzetfüzetem: fejlesztői naplók arról, ami éppen készül, útmutatók, amikor valami végre összeáll, és utólagos elemzés, valahányszor megjelenik egy játék.'),
+        ),
+        skills: [
+          { group: 'Motorok', items: ['Godot', 'Unity', 'Unreal'] },
+          { group: 'Nyelvek', items: ['GDScript', 'C#', 'C++', 'GLSL'] },
+          { group: 'Témák', items: ['Játékérzet', 'Shaderek', 'Procedurális generálás', 'Eszközök'] },
+        ],
+      },
+    },
+  })
+
+  await payload.updateGlobal({
+    slug: 'navigation',
+    context,
+    locale: 'hu',
+    data: {
+      header: siteDefaults.hu.nav,
+      footer: [
+        { label: 'Blog', href: '/blog' },
+        { label: 'Projektek', href: '/projects' },
+        { label: 'Sorozat', href: `/series/${series.slug}` },
+        { label: 'Rólam', href: '/about' },
       ],
     },
   })

@@ -15,6 +15,7 @@ import { Categories, Series, Tags } from './collections/Taxonomies'
 import { Users } from './collections/Users'
 import { simpleEditor } from './fields/editor'
 import { Navigation, SiteSettings } from './globals'
+import { defaultLocale } from './i18n/config'
 import { plainText } from './lib/content'
 import { serverUrl } from './lib/preview'
 
@@ -38,13 +39,23 @@ export default buildConfig({
   // Only the site itself may call the API from a browser or send it authenticated requests.
   cors: [serverUrl],
   csrf: [serverUrl],
+  // Content languages. Hungarian is the default; each falls back to the other, so a post
+  // written in only one language still shows (in that language) on both versions of the site.
+  localization: {
+    locales: [
+      { code: 'hu', label: 'Magyar', fallbackLocale: 'en' },
+      { code: 'en', label: 'English', fallbackLocale: 'hu' },
+    ],
+    defaultLocale,
+    fallback: true,
+  },
   // The site uses the Local API and REST only; GraphQL would just be unused attack surface.
   graphQL: { disable: true },
   // Cap how deep relationships can be expanded through the public API.
   maxDepth: 4,
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' — mrgyarmati.com' },
+    meta: { titleSuffix: ' — Mr. Gyarmati' },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -97,8 +108,13 @@ export default buildConfig({
         fields: ({ defaultFields }) => [
           ...defaultFields,
           { name: 'slug', type: 'text', index: true, admin: { readOnly: true } },
-          { name: 'excerpt', type: 'textarea', admin: { readOnly: true } },
-          { name: 'text', type: 'textarea', admin: { readOnly: true, hidden: true } },
+          { name: 'excerpt', type: 'textarea', localized: true, admin: { readOnly: true } },
+          {
+            name: 'text',
+            type: 'textarea',
+            localized: true,
+            admin: { readOnly: true, hidden: true },
+          },
         ],
       },
       beforeSync: ({ originalDoc, searchDoc }) => ({
