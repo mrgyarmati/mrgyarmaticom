@@ -101,7 +101,7 @@ export default async function AboutPage() {
                     href={url}
                     className="text-secondary capitalize transition-colors hover:text-ink"
                   >
-                    {platform === 'itch' ? 'itch.io' : platform}
+                    {platform === 'itch' ? 'itch.io' : platform === 'youtube' ? 'YouTube' : platform === 'github' ? 'GitHub' : platform}
                   </SmartLink>
                 </li>
               ))}

@@ -329,9 +329,8 @@ async function seed() {
       email: 'hello@mrgyarmati.com',
       socials: [
         { platform: 'github', url: 'https://github.com/mrgyarmati' },
-        { platform: 'itch', url: 'https://itch.io/' },
-        { platform: 'youtube', url: 'https://www.youtube.com/' },
-        { platform: 'bluesky', url: 'https://bsky.app/' },
+        { platform: 'itch', url: 'https://mrgyarmati.itch.io/' },
+        { platform: 'youtube', url: 'https://www.youtube.com/@mr.gyarmati' },
       ],
       home: {
         eyebrow: 'Devlogs / Tutorials / Postmortems',

@@ -18,7 +18,32 @@ export function nodeText(node: LexicalNode): string {
   return (node.children ?? []).map(nodeText).join('')
 }
 
-export type TocItem = { id: string; text: string; level: 2 | 3 }
+/** All readable text in a rich-text document (prose, code and callouts), for the search index. */
+export function plainText(content: unknown): string {
+  const parts: string[] = []
+  const walk = (node: LexicalNode) => {
+    if (node.type === 'block') {
+      for (const key of ['title', 'body', 'code', 'caption', 'label', 'description']) {
+        const value = node.fields?.[key]
+        if (typeof value === 'string') parts.push(value)
+      }
+      return
+    }
+    if (typeof node.text === 'string') parts.push(node.text)
+    node.children?.forEach(walk)
+    // Break between block-level nodes so words from adjacent paragraphs do not run together.
+    if (node.children && node.type !== 'link') parts.push('\n')
+  }
+  const root = (content as { root?: { children?: LexicalNode[] } } | null | undefined)?.root
+  root?.children?.forEach(walk)
+  return parts
+    .join(' ')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\s*\n\s*/g, '\n')
+    .trim()
+}
+
+export type TocItem ={ id: string; text: string; level: 2 | 3 }
 
 /** Stable, unique anchor ids for headings; used by both the TOC and the renderer. */
 export function createHeadingIds() {

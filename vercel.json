@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build:migrate",
+  "crons": [
+    {
+      "path": "/api/payload-jobs/run",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

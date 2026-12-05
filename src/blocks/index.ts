@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { embedHelp, isAllowedEmbed } from '@/lib/embeds'
+
 export const codeLanguages = [
   { label: 'Plain text', value: 'text' },
   { label: 'GDScript', value: 'gdscript' },
@@ -181,14 +183,8 @@ export const EmbedBlock: Block = {
       label: 'Embed URL',
       type: 'text',
       required: true,
-      admin: {
-        description:
-          'The iframe URL — e.g. https://www.shadertoy.com/embed/XXXX, a CodePen embed URL, or a hosted WebGL build.',
-      },
-      validate: (value: unknown) =>
-        typeof value === 'string' && /^https:\/\//.test(value)
-          ? true
-          : 'Embeds must use an https:// URL.',
+      admin: { description: embedHelp },
+      validate: (value: unknown) => (isAllowedEmbed(value) ? true : embedHelp),
     },
     { name: 'title', type: 'text', required: true, admin: { description: 'For screen readers.' } },
     {

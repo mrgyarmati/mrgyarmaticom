@@ -3,6 +3,9 @@ import Link from 'next/link'
 
 import { getNavigation, getSiteSettings } from '@/lib/queries'
 
+import { needsConsent } from '@/lib/analytics'
+
+import { CookieSettingsButton } from './ConsentBanner'
 import { Icon } from './Icons'
 import { NavLinks } from './NavLinks'
 import { ThemeToggle } from './ThemeToggle'
@@ -18,6 +21,7 @@ const socialLabels: Record<string, string> = {
   github: 'GitHub',
   itch: 'itch.io',
   youtube: 'YouTube',
+  discord: 'Discord',
   bluesky: 'Bluesky',
   x: 'X',
   mastodon: 'Mastodon',
@@ -63,6 +67,13 @@ export async function SiteHeader() {
         <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6">
           <NavLinks links={links.map(({ label, href }) => ({ label, href }))} />
           <div className="flex items-center gap-0.5">
+            <Link
+              href="/search"
+              className="grid size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink"
+              aria-label="Search"
+            >
+              <Icon name="search" />
+            </Link>
             <a
               href="/rss.xml"
               className="hidden size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink sm:grid"
@@ -160,7 +171,10 @@ export async function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {settings.authorName}
           </p>
-          <p>Built with Next.js and Payload CMS</p>
+          <p className="flex flex-wrap gap-x-6">
+            {needsConsent && <CookieSettingsButton className="underline hover:text-ink" />}
+            <span>Built with Next.js and Payload CMS</span>
+          </p>
         </div>
       </div>
     </footer>

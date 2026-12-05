@@ -115,6 +115,12 @@ export const Posts: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'allowComments',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { position: 'sidebar', description: 'Show the comment form and approved comments.' },
+    },
+    {
       name: 'publishedAt',
       type: 'date',
       index: true,

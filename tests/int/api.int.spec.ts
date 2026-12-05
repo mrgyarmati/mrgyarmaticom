@@ -35,6 +35,25 @@ describe('Payload access control', () => {
     ).rejects.toThrow()
   })
 
+  it('only shows approved comments to the public, without the sender id', async () => {
+    const { docs } = await payload.find({ collection: 'comments', overrideAccess: false, limit: 100 })
+    expect(docs.every((comment) => comment.status === 'approved')).toBe(true)
+    expect(docs.every((comment) => comment.visitor === undefined)).toBe(true)
+  })
+
+  it('does not let the public write comments or search entries through the API', async () => {
+    await expect(
+      payload.create({
+        collection: 'comments',
+        data: { post: 1, name: 'x', body: 'direct API write', status: 'approved' },
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+    await expect(
+      payload.delete({ collection: 'search', where: { id: { exists: true } }, overrideAccess: false }),
+    ).rejects.toThrow()
+  })
+
   it('lets the public read site settings', async () => {
     const settings = await payload.findGlobal({ slug: 'site-settings', overrideAccess: false })
     expect(settings.siteName).toBeTruthy()

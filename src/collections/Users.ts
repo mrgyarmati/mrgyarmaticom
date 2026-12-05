@@ -9,7 +9,16 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email', 'role'],
     group: 'Admin',
   },
-  auth: true,
+  auth: {
+    tokenExpiration: 60 * 60 * 8, // signed in for 8 hours
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000, // locked for 15 minutes after 5 failed logins
+    useSessions: true,
+    cookies: {
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'Lax',
+    },
+  },
   access: {
     // Profiles are read server-side (Local API) to render bylines; the REST/GraphQL APIs require a login.
     read: authenticated,
