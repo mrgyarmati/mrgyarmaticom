@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { type Locale, localePath, localizeHref } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { siteDefaults } from '@/i18n/site-defaults'
 import { needsConsent } from '@/lib/analytics'
 import { getNavigation, getSiteSettings } from '@/lib/queries'
 
@@ -133,7 +134,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               {settings.siteName}
             </span>
           </div>
-          {settings.description && <p className="small-copy mt-4">{settings.description}</p>}
+          <p className="small-copy mt-4">{siteDefaults[locale].footer}</p>
         </div>
         <div className="hidden lg:block" />
 
