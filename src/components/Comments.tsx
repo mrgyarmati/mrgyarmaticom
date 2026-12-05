@@ -1,19 +1,21 @@
+import type { Locale } from '@/i18n/config'
+
+import { getDictionary } from '@/i18n/dictionaries'
 import { formatDate } from '@/lib/content'
 import { getComments } from '@/lib/queries'
 
 import { CommentForm } from './CommentForm'
 
 /** Approved comments (rendered as plain text) plus the form. Rendered statically with the post. */
-export async function Comments({ postId }: { postId: number }) {
+export async function Comments({ postId, locale }: { postId: number; locale: Locale }) {
+  const dict = getDictionary(locale).comments
   const comments = await getComments(postId)
 
   return (
     <section className="wrap pb-16 md:pb-20" aria-labelledby="comments-heading">
       <div className="mx-auto max-w-[780px] border-t border-line pt-10">
         <h2 id="comments-heading" className="h-card">
-          {comments.length === 0
-            ? 'Comments'
-            : `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}`}
+          {comments.length === 0 ? dict.heading : dict.count(comments.length)}
         </h2>
 
         {comments.length > 0 && (
@@ -23,7 +25,7 @@ export async function Comments({ postId }: { postId: number }) {
                 <p className="flex flex-wrap items-baseline gap-x-3">
                   <span className="font-sans text-[15px] font-semibold text-ink">{comment.name}</span>
                   <time dateTime={comment.createdAt} className="meta">
-                    {formatDate(comment.createdAt)}
+                    {formatDate(locale, comment.createdAt)}
                   </time>
                 </p>
                 <p className="small-copy mt-2 break-words whitespace-pre-line !text-body">

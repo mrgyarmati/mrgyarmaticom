@@ -33,13 +33,16 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'General',
           fields: [
-            { name: 'siteName', type: 'text', required: true, defaultValue: 'mrgyarmati.com' },
-            { name: 'tagline', type: 'text', defaultValue: 'games, built in public' },
+            { name: 'siteName', type: 'text', required: true, defaultValue: 'Mr. Gyarmati' },
+            {
+              name: 'tagline',
+              type: 'text',
+              localized: true,
+            },
             {
               name: 'description',
               type: 'textarea',
-              defaultValue:
-                'Devlogs, tutorials and postmortems from a one-person game studio in London.',
+              localized: true,
               admin: { description: 'Default meta description and footer blurb.' },
             },
             { name: 'authorName', type: 'text', required: true, defaultValue: 'Peter Gyarmati' },
@@ -89,24 +92,23 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'eyebrow',
               type: 'text',
-              defaultValue: 'Devlogs / Tutorials / Postmortems',
+              localized: true,
             },
             {
               name: 'title',
               type: 'text',
-              defaultValue: 'I make *small games* and write down how they get made.',
+              localized: true,
               admin: { description: 'Wrap words in *asterisks* to highlight them.' },
             },
             {
               name: 'intro',
               type: 'textarea',
-              defaultValue:
-                "I'm Peter Gyarmati, a one-person game studio. This is where I build games in public, with the code included.",
+              localized: true,
             },
             {
               name: 'portraitCaption',
               type: 'text',
-              defaultValue: 'the developer, pictured mid-debug',
+              localized: true,
             },
             {
               name: 'featuredProject',
@@ -152,11 +154,16 @@ export const SiteSettings: GlobalConfig = {
           label: 'About page',
           name: 'about',
           fields: [
-            { name: 'heading', type: 'text', defaultValue: 'One person, a few small games' },
-            { name: 'bio', type: 'richText', editor: simpleEditor },
+            {
+              name: 'heading',
+              type: 'text',
+              localized: true,
+            },
+            { name: 'bio', type: 'richText', editor: simpleEditor, localized: true },
             {
               name: 'skills',
               type: 'array',
+              localized: true,
               labels: { singular: 'Skill group', plural: 'Skill groups' },
               fields: [
                 { name: 'group', type: 'text', required: true, admin: { placeholder: 'Engines' } },
@@ -191,26 +198,18 @@ export const Navigation: GlobalConfig = {
     {
       name: 'header',
       type: 'array',
+      localized: true,
       maxRows: 6,
       labels: { singular: 'Link', plural: 'Header links' },
       fields: linkFields,
-      defaultValue: [
-        { label: 'Blog', href: '/blog' },
-        { label: 'Projects', href: '/projects' },
-        { label: 'About', href: '/about' },
-      ],
     },
     {
       name: 'footer',
       type: 'array',
+      localized: true,
       maxRows: 8,
       labels: { singular: 'Link', plural: 'Footer links' },
       fields: linkFields,
-      defaultValue: [
-        { label: 'Blog', href: '/blog' },
-        { label: 'Projects', href: '/projects' },
-        { label: 'About', href: '/about' },
-      ],
     },
   ],
 }

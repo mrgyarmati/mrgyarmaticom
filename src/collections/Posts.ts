@@ -5,6 +5,7 @@ import { articleEditor } from '@/fields/editor'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
 import { revalidateOnDelete, revalidatePublished } from '@/hooks/revalidate'
+import { localePath, toLocale } from '@/i18n/config'
 import { previewUrl } from '@/lib/preview'
 
 export const Posts: CollectionConfig = {
@@ -14,9 +15,9 @@ export const Posts: CollectionConfig = {
     group: 'Content',
     defaultColumns: ['title', 'category', '_status', 'publishedAt'],
     livePreview: {
-      url: ({ data }) => previewUrl(`/blog/${data?.slug}`),
+      url: ({ data, locale }) => previewUrl(localePath(toLocale(locale?.code), `/blog/${data?.slug}`)),
     },
-    preview: (data) => previewUrl(`/blog/${data?.slug}`),
+    preview: (data, { locale }) => previewUrl(localePath(toLocale(locale), `/blog/${data?.slug}`)),
   },
   access: {
     read: authenticatedOrPublished,
@@ -46,7 +47,7 @@ export const Posts: CollectionConfig = {
     afterDelete: [revalidateOnDelete],
   },
   fields: [
-    { name: 'title', type: 'text', required: true },
+    { name: 'title', type: 'text', required: true, localized: true },
     {
       type: 'tabs',
       tabs: [
@@ -57,11 +58,18 @@ export const Posts: CollectionConfig = {
               name: 'excerpt',
               type: 'textarea',
               required: true,
+              localized: true,
               maxLength: 300,
               admin: { description: 'One or two sentences. Shown on cards, in RSS and as the meta description.' },
             },
             { name: 'coverImage', type: 'upload', relationTo: 'media' },
-            { name: 'content', type: 'richText', editor: articleEditor, required: true },
+            {
+              name: 'content',
+              type: 'richText',
+              editor: articleEditor,
+              required: true,
+              localized: true,
+            },
           ],
         },
         {

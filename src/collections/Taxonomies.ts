@@ -22,9 +22,9 @@ export const Categories: CollectionConfig = {
   access,
   hooks,
   fields: [
-    { name: 'name', type: 'text', required: true },
+    { name: 'name', type: 'text', required: true, localized: true },
     slugField('name'),
-    { name: 'description', type: 'textarea' },
+    { name: 'description', type: 'textarea', localized: true },
   ],
 }
 
@@ -43,9 +43,9 @@ export const Series: CollectionConfig = {
   access,
   hooks,
   fields: [
-    { name: 'title', type: 'text', required: true },
+    { name: 'title', type: 'text', required: true, localized: true },
     slugField('title'),
-    { name: 'description', type: 'textarea' },
+    { name: 'description', type: 'textarea', localized: true },
     { name: 'cover', type: 'upload', relationTo: 'media' },
     {
       name: 'plannedParts',

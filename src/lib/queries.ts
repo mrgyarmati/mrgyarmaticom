@@ -7,6 +7,9 @@ import { cache } from 'react'
 
 import type { Category, Post, Project, Series, Tag } from '@/payload-types'
 
+import { type Locale, locales } from '@/i18n/config'
+import { siteDefaults } from '@/i18n/site-defaults'
+
 export const POSTS_PER_PAGE = 9
 
 const client = cache(async () => getPayload({ config }))
@@ -22,24 +25,48 @@ async function isDraft(): Promise<boolean> {
 
 const published: Where = { _status: { equals: 'published' } }
 
-export const getSiteSettings = cache(async () => {
+// Every read names the language it wants. Payload falls back to the other language
+// for any field that has not been translated yet (see `localization` in payload.config.ts).
+
+/** Site settings, with any still-empty text filled from the per-language defaults. */
+export const getSiteSettings = cache(async (locale: Locale) => {
   const payload = await client()
-  return payload.findGlobal({ slug: 'site-settings', depth: 2 })
+  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 2, locale })
+  const defaults = siteDefaults[locale]
+  return {
+    ...settings,
+    tagline: settings.tagline || defaults.tagline,
+    description: settings.description || defaults.description,
+    home: {
+      ...settings.home,
+      eyebrow: settings.home?.eyebrow || defaults.home.eyebrow,
+      title: settings.home?.title || defaults.home.title,
+      intro: settings.home?.intro || defaults.home.intro,
+      portraitCaption: settings.home?.portraitCaption || defaults.home.portraitCaption,
+    },
+    about: { ...settings.about, heading: settings.about?.heading || defaults.about.heading },
+  }
 })
 
-export const getNavigation = cache(async () => {
+/** Header and footer menus; an empty menu falls back to Blog / Projects / About. */
+export const getNavigation = cache(async (locale: Locale) => {
   const payload = await client()
-  return payload.findGlobal({ slug: 'navigation', depth: 0 })
+  const nav = await payload.findGlobal({ slug: 'navigation', depth: 0, locale })
+  const fallback = siteDefaults[locale].nav
+  return {
+    header: nav.header?.length ? nav.header : fallback,
+    footer: nav.footer?.length ? nav.footer : fallback,
+  }
 })
 
-export async function getPosts({
-  page = 1,
-  limit = POSTS_PER_PAGE,
-  where,
-}: { page?: number; limit?: number; where?: Where } = {}) {
+export async function getPosts(
+  locale: Locale,
+  { page = 1, limit = POSTS_PER_PAGE, where }: { page?: number; limit?: number; where?: Where } = {},
+) {
   const payload = await client()
   return payload.find({
     collection: 'posts',
+    locale,
     depth: 1,
     page,
     limit,
@@ -59,11 +86,12 @@ export async function getPosts({
   })
 }
 
-export const getPostBySlug = cache(async (slug: string): Promise<Post | null> => {
+export const getPostBySlug = cache(async (locale: Locale, slug: string): Promise<Post | null> => {
   const payload = await client()
   const draft = await isDraft()
   const { docs } = await payload.find({
     collection: 'posts',
+    locale,
     depth: 2,
     limit: 1,
     draft,
@@ -72,6 +100,7 @@ export const getPostBySlug = cache(async (slug: string): Promise<Post | null> =>
   return docs[0] ?? null
 })
 
+/** Slugs are shared by both languages, so this needs no locale. */
 export async function getAllSlugs(collection: 'posts' | 'projects' | 'categories' | 'tags' | 'series') {
   const payload = await client()
   const hasDrafts = collection === 'posts' || collection === 'projects'
@@ -86,9 +115,15 @@ export async function getAllSlugs(collection: 'posts' | 'projects' | 'categories
   return docs as { slug: string; updatedAt: string }[]
 }
 
-export async function getCategories(): Promise<Category[]> {
+export async function getCategories(locale: Locale): Promise<Category[]> {
   const payload = await client()
-  const { docs } = await payload.find({ collection: 'categories', limit: 100, sort: 'name', depth: 0 })
+  const { docs } = await payload.find({
+    collection: 'categories',
+    locale,
+    limit: 100,
+    sort: 'name',
+    depth: 0,
+  })
   return docs
 }
 
@@ -98,24 +133,34 @@ export async function getTags(): Promise<Tag[]> {
   return docs
 }
 
-export async function getTaxonomyBySlug<T extends 'categories' | 'tags'>(
-  collection: T,
-  slug: string,
-): Promise<(T extends 'categories' ? Category : Tag) | null> {
+export async function getCategoryBySlug(locale: Locale, slug: string): Promise<Category | null> {
   const payload = await client()
   const { docs } = await payload.find({
-    collection,
+    collection: 'categories',
+    locale,
     limit: 1,
     depth: 0,
     where: { slug: { equals: slug } },
   })
-  return (docs[0] as unknown as (T extends 'categories' ? Category : Tag) | undefined) ?? null
+  return docs[0] ?? null
 }
 
-export async function getSeriesBySlug(slug: string): Promise<Series | null> {
+export async function getTagBySlug(slug: string): Promise<Tag | null> {
+  const payload = await client()
+  const { docs } = await payload.find({
+    collection: 'tags',
+    limit: 1,
+    depth: 0,
+    where: { slug: { equals: slug } },
+  })
+  return docs[0] ?? null
+}
+
+export async function getSeriesBySlug(locale: Locale, slug: string): Promise<Series | null> {
   const payload = await client()
   const { docs } = await payload.find({
     collection: 'series',
+    locale,
     limit: 1,
     depth: 1,
     joins: false,
@@ -125,10 +170,11 @@ export async function getSeriesBySlug(slug: string): Promise<Series | null> {
 }
 
 /** Published parts of a series, in reading order. */
-export async function getSeriesPosts(seriesId: number): Promise<Post[]> {
+export async function getSeriesPosts(locale: Locale, seriesId: number): Promise<Post[]> {
   const payload = await client()
   const { docs } = await payload.find({
     collection: 'posts',
+    locale,
     depth: 1,
     limit: 200,
     pagination: false,
@@ -138,10 +184,11 @@ export async function getSeriesPosts(seriesId: number): Promise<Post[]> {
   return docs
 }
 
-export async function getProjects(): Promise<Project[]> {
+export async function getProjects(locale: Locale): Promise<Project[]> {
   const payload = await client()
   const { docs } = await payload.find({
     collection: 'projects',
+    locale,
     depth: 1,
     limit: 100,
     sort: ['order', '-createdAt'],
@@ -151,19 +198,22 @@ export async function getProjects(): Promise<Project[]> {
   return docs
 }
 
-export const getProjectBySlug = cache(async (slug: string): Promise<Project | null> => {
-  const payload = await client()
-  const draft = await isDraft()
-  const { docs } = await payload.find({
-    collection: 'projects',
-    depth: 2,
-    limit: 1,
-    draft,
-    joins: false,
-    where: draft ? { slug: { equals: slug } } : { and: [published, { slug: { equals: slug } }] },
-  })
-  return docs[0] ?? null
-})
+export const getProjectBySlug = cache(
+  async (locale: Locale, slug: string): Promise<Project | null> => {
+    const payload = await client()
+    const draft = await isDraft()
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale,
+      depth: 2,
+      limit: 1,
+      draft,
+      joins: false,
+      where: draft ? { slug: { equals: slug } } : { and: [published, { slug: { equals: slug } }] },
+    })
+    return docs[0] ?? null
+  },
+)
 
 export async function countProjectPosts(projectId: number): Promise<number> {
   const payload = await client()
@@ -178,15 +228,37 @@ export type SearchHit = {
   id: number
   title: string
   excerpt: string
-  href: string
-  kind: 'Post' | 'Project'
+  /** Language-neutral path, e.g. `/blog/some-post`. */
+  path: string
+  kind: 'post' | 'project'
 }
 
-/** Full-text-ish search over the plugin-maintained index: every word must appear somewhere. */
-export async function searchSite(query: string): Promise<SearchHit[]> {
+/**
+ * Search in the visitor's language first, then in the other one, so content that has only
+ * been written in one language is still found (and shown in the language it exists in).
+ */
+export async function searchSite(locale: Locale, query: string): Promise<SearchHit[]> {
+  const hits = await searchIn(locale, query)
+  if (hits.length >= 20) return hits
+  const seen = new Set(hits.map((hit) => hit.id))
+  for (const other of locales.filter((l) => l !== locale)) {
+    for (const hit of await searchIn(other, query)) {
+      if (!seen.has(hit.id)) {
+        seen.add(hit.id)
+        hits.push(hit)
+      }
+    }
+  }
+  return hits.slice(0, 20)
+}
+
+/** One language of the plugin-maintained index: every word must appear somewhere. */
+async function searchIn(locale: Locale, query: string): Promise<SearchHit[]> {
   const payload = await client()
   const { docs } = await payload.find({
     collection: 'search',
+    locale,
+    fallbackLocale: false,
     depth: 0,
     limit: 20,
     sort: '-priority',
@@ -203,15 +275,15 @@ export async function searchSite(query: string): Promise<SearchHit[]> {
         id: d.id,
         title: d.title ?? '',
         excerpt: d.excerpt ?? '',
-        href: `${isProject ? '/projects' : '/blog'}/${d.slug}`,
-        kind: isProject ? 'Project' : 'Post',
+        path: `${isProject ? '/projects' : '/blog'}/${d.slug}`,
+        kind: isProject ? 'project' : 'post',
       }
     })
 }
 
 export type PublicComment = { id: number; name: string; body: string; createdAt: string }
 
-/** Approved comments for a post, oldest first. */
+/** Approved comments for a post, oldest first. Comments are shared by both languages. */
 export async function getComments(postId: number): Promise<PublicComment[]> {
   const payload = await client()
   const { docs } = await payload.find({
@@ -227,17 +299,17 @@ export async function getComments(postId: number): Promise<PublicComment[]> {
 }
 
 /** Other posts worth reading next: same category first, then the most recent. */
-export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
+export async function getRelatedPosts(locale: Locale, post: Post, limit = 3): Promise<Post[]> {
   const categoryId = typeof post.category === 'object' ? post.category.id : post.category
   const notThis: Where = { id: { not_equals: post.id } }
-  const same = await getPosts({
+  const same = await getPosts(locale, {
     limit,
     where: { and: [notThis, { category: { equals: categoryId } }] },
   })
   if (same.docs.length >= limit) return same.docs as Post[]
 
   const exclude = [post.id, ...same.docs.map((d) => d.id)]
-  const rest = await getPosts({
+  const rest = await getPosts(locale, {
     limit: limit - same.docs.length,
     where: { id: { not_in: exclude } },
   })

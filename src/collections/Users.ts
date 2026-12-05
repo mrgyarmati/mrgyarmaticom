@@ -55,7 +55,7 @@ export const Users: CollectionConfig = {
       access: { create: isAdminField, update: isAdminField },
     },
     { name: 'avatar', type: 'upload', relationTo: 'media' },
-    { name: 'bio', type: 'textarea' },
+    { name: 'bio', type: 'textarea', localized: true },
     {
       name: 'socials',
       type: 'array',

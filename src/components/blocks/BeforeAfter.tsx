@@ -3,6 +3,8 @@
 import Image from 'next/image'
 import { useState } from 'react'
 
+import { useDictionary } from '@/i18n/client'
+
 type Side = { src: string; alt: string; label: string }
 
 /** Two stacked images; a range input (keyboard and touch friendly) moves the reveal line. */
@@ -17,6 +19,7 @@ export function BeforeAfter({
   width: number
   height: number
 }) {
+  const dict = useDictionary().blocks
   const [position, setPosition] = useState(50)
 
   return (
@@ -50,7 +53,7 @@ export function BeforeAfter({
         max={100}
         value={position}
         onChange={(e) => setPosition(Number(e.target.value))}
-        aria-label={`Reveal ${before.label} versus ${after.label}`}
+        aria-label={dict.reveal(before.label, after.label)}
         className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
       />
     </div>
