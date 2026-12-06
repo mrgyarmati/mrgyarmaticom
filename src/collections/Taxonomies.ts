@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, authenticated } from '@/access'
-import { slugField } from '@/fields/slug'
+import { fallbackCell, slugField } from '@/fields/slug'
 import { revalidateAlways, revalidateOnDelete } from '@/hooks/revalidate'
 
 const access = {
@@ -22,7 +22,13 @@ export const Categories: CollectionConfig = {
   access,
   hooks,
   fields: [
-    { name: 'name', type: 'text', required: true, localized: true },
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+      localized: true,
+      admin: { components: fallbackCell },
+    },
     slugField('name'),
     { name: 'description', type: 'textarea', localized: true },
   ],
@@ -33,7 +39,16 @@ export const Tags: CollectionConfig = {
   admin: { useAsTitle: 'name', group: 'Content', defaultColumns: ['name', 'slug'] },
   access,
   hooks,
-  fields: [{ name: 'name', type: 'text', required: true, localized: true }, slugField('name')],
+  fields: [
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+      localized: true,
+      admin: { components: fallbackCell },
+    },
+    slugField('name'),
+  ],
 }
 
 export const Series: CollectionConfig = {
@@ -43,7 +58,13 @@ export const Series: CollectionConfig = {
   access,
   hooks,
   fields: [
-    { name: 'title', type: 'text', required: true, localized: true },
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      localized: true,
+      admin: { components: fallbackCell },
+    },
     slugField('title'),
     { name: 'description', type: 'textarea', localized: true },
     { name: 'cover', type: 'upload', relationTo: 'media' },

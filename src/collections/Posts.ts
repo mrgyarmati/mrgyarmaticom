@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated, authenticatedOrPublished } from '@/access'
 import { articleEditor } from '@/fields/editor'
 import { seoField } from '@/fields/seo'
-import { slugField } from '@/fields/slug'
+import { fallbackCell, slugField } from '@/fields/slug'
 import { contentImportField, importContentEndpoint } from '@/fields/contentImport'
 import { emailSubscribersOnPublish } from '@/hooks/newsletter'
 import { revalidateOnDelete, revalidatePublished } from '@/hooks/revalidate'
@@ -51,7 +51,13 @@ export const Posts: CollectionConfig = {
     afterDelete: [revalidateOnDelete],
   },
   fields: [
-    { name: 'title', type: 'text', required: true, localized: true },
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      localized: true,
+      admin: { components: fallbackCell },
+    },
     {
       type: 'tabs',
       tabs: [
