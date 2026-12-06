@@ -12,6 +12,7 @@ export const slugField = (source = 'title'): Field => ({
   index: true,
   admin: {
     position: 'sidebar',
+    components: fallbackCell,
     description: `URL segment, per language. Leave empty to generate it from the ${source} on save.`,
   },
   hooks: {
@@ -27,3 +28,6 @@ export const slugField = (source = 'title'): Field => ({
     ],
   },
 })
+
+/** Admin list cell that shows the other language's value when this language's is empty. */
+export const fallbackCell = { Cell: '@/components/admin/FallbackCell#FallbackCell' }
