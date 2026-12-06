@@ -1,9 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 
 import { subscribe, type SubscribeState } from '@/app/(frontend)/actions'
 import { useDictionary, useLocale } from '@/i18n/client'
+import { localePath } from '@/i18n/config'
 
 import { Turnstile } from './Turnstile'
 
@@ -57,9 +59,33 @@ export function NewsletterForm() {
           {pending ? dict.subscribing : dict.subscribe}
         </button>
       </div>
+      {/* Separate, unticked opt-in (PECR): submitting an address alone is not consent. */}
+      <div className="mt-3.5 flex items-start gap-2.5">
+        <input
+          id="newsletter-consent"
+          name="consent"
+          type="checkbox"
+          value="yes"
+          required
+          className="mt-0.5 size-4 shrink-0 accent-[#031d2b] focus-visible:outline-[#031d2b]"
+        />
+        <label htmlFor="newsletter-consent" className="font-sans text-xs leading-5 text-[#f1faee]">
+          {dict.consent}{' '}
+          <Link
+            href={localePath(locale, '/privacy')}
+            className="font-bold underline underline-offset-2 hover:no-underline"
+          >
+            {dict.privacy}
+          </Link>
+        </label>
+      </div>
       <Turnstile attempt={state.at} />
       {state.status === 'error' && (
-        <p id="newsletter-error" role="alert" className="mt-2 font-sans text-xs font-bold text-[#f1faee]">
+        <p
+          id="newsletter-error"
+          role="alert"
+          className="mt-2 font-sans text-xs font-bold text-[#f1faee]"
+        >
           {state.message}
         </p>
       )}

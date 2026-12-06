@@ -3,7 +3,13 @@
  * Content-Security-Policy `frame-src` directive in next.config.ts — change both together.
  * Extra origins can be added without a code change via EMBED_EXTRA_ORIGINS (comma-separated).
  */
-const allowedHosts = [/^www\.shadertoy\.com$/, /^codepen\.io$/, /^itch\.io$/, /\.itch\.zone$/, /\.itch\.io$/]
+const allowedHosts = [
+  /^www\.shadertoy\.com$/,
+  /^codepen\.io$/,
+  /^itch\.io$/,
+  /\.itch\.zone$/,
+  /\.itch\.io$/,
+]
 
 const extraOrigins = (process.env.EMBED_EXTRA_ORIGINS || '')
   .split(',')

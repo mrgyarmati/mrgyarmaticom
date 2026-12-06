@@ -63,7 +63,10 @@ describe('plainText (search index)', () => {
         children: [
           { type: 'heading', tag: 'h2', children: [{ type: 'text', text: 'Coyote time' }] },
           { type: 'paragraph', children: [{ type: 'text', text: 'Players press jump late.' }] },
-          { type: 'block', fields: { blockType: 'code', code: 'var coyote_timer := 0.0', filename: 'x' } },
+          {
+            type: 'block',
+            fields: { blockType: 'code', code: 'var coyote_timer := 0.0', filename: 'x' },
+          },
           { type: 'block', fields: { blockType: 'callout', title: 'Tip', body: 'Be generous.' } },
         ],
       },

@@ -49,8 +49,7 @@ export async function BlogIndex({
   const dict = getDictionary(locale)
   const categories = await getCategories(locale)
   const { docs, page = 1, totalPages, totalDocs, hasNextPage, hasPrevPage } = posts
-  const pageHref = (n: number) =>
-    localePath(locale, n <= 1 ? basePath : `${basePath}/page/${n}`)
+  const pageHref = (n: number) => localePath(locale, n <= 1 ? basePath : `${basePath}/page/${n}`)
 
   // The newest post gets the wide card, but only on the first page of the main index.
   const lead = page === 1 && !activeCategory && basePath === '/blog' ? docs[0] : null

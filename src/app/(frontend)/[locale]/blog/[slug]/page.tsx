@@ -174,7 +174,10 @@ export default async function PostPage({ params }: Props) {
               <ol className="mt-3.5 space-y-2.5 font-sans text-sm leading-6">
                 {toc.map((item) => (
                   <li key={item.id} className={item.level === 3 ? 'pl-4' : undefined}>
-                    <a href={`#${item.id}`} className="text-secondary transition-colors hover:text-ink">
+                    <a
+                      href={`#${item.id}`}
+                      className="text-secondary transition-colors hover:text-ink"
+                    >
                       {item.text}
                     </a>
                   </li>
@@ -219,7 +222,9 @@ export default async function PostPage({ params }: Props) {
         </nav>
       )}
 
-      {post.allowComments !== false && post._status === 'published' && <Comments postId={post.id} locale={locale} />}
+      {post.allowComments !== false && post._status === 'published' && (
+        <Comments postId={post.id} locale={locale} />
+      )}
 
       {related.length > 0 && (
         <section className="wrap pb-20 md:pb-24" aria-labelledby="related-heading">

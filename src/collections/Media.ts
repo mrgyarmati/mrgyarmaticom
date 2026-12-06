@@ -52,7 +52,11 @@ export const Media: CollectionConfig = {
     focalPoint: true,
     adminThumbnail: 'thumbnail',
     imageSizes: [
-      { name: 'thumbnail', width: 480, formatOptions: { format: 'webp', options: { quality: 80 } } },
+      {
+        name: 'thumbnail',
+        width: 480,
+        formatOptions: { format: 'webp', options: { quality: 80 } },
+      },
       {
         name: 'og',
         width: 1200,

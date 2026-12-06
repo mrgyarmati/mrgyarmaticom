@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { defaultLocale, htmlLang, localePath, locales } from '@/i18n/config'
+import { legalPath, legalSlugs, legalUpdated } from '@/legal'
 import { serverUrl } from '@/lib/preview'
 import { getAllSlugs } from '@/lib/queries'
 
@@ -42,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry('/blog', newestPost),
     ...entry('/projects'),
     ...entry('/about'),
+    ...legalSlugs.flatMap((slug) => entry(legalPath(slug), new Date(legalUpdated))),
     ...group('/blog', posts),
     ...group('/projects', projects),
     ...group('/series', series),

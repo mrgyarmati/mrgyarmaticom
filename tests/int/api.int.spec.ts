@@ -22,7 +22,9 @@ describe('Payload access control', () => {
 
   it('keeps users and newsletter subscribers private', async () => {
     await expect(payload.find({ collection: 'users', overrideAccess: false })).rejects.toThrow()
-    await expect(payload.find({ collection: 'subscribers', overrideAccess: false })).rejects.toThrow()
+    await expect(
+      payload.find({ collection: 'subscribers', overrideAccess: false }),
+    ).rejects.toThrow()
   })
 
   it('does not let anonymous visitors create content', async () => {
@@ -36,7 +38,11 @@ describe('Payload access control', () => {
   })
 
   it('only shows approved comments to the public, without the sender id', async () => {
-    const { docs } = await payload.find({ collection: 'comments', overrideAccess: false, limit: 100 })
+    const { docs } = await payload.find({
+      collection: 'comments',
+      overrideAccess: false,
+      limit: 100,
+    })
     expect(docs.every((comment) => comment.status === 'approved')).toBe(true)
     expect(docs.every((comment) => comment.visitor === undefined)).toBe(true)
   })
@@ -50,7 +56,11 @@ describe('Payload access control', () => {
       }),
     ).rejects.toThrow()
     await expect(
-      payload.delete({ collection: 'search', where: { id: { exists: true } }, overrideAccess: false }),
+      payload.delete({
+        collection: 'search',
+        where: { id: { exists: true } },
+        overrideAccess: false,
+      }),
     ).rejects.toThrow()
   })
 

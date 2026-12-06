@@ -28,11 +28,7 @@ export default async function ProjectsPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader
-        eyebrow={dict.eyebrow}
-        title={dict.title}
-        intro={dict.intro}
-      />
+      <PageHeader eyebrow={dict.eyebrow} title={dict.title} intro={dict.intro} />
       <div className="wrap space-y-7 pb-20 md:pb-28">
         {projects.length === 0 && (
           <p className="rounded-2xl border border-line bg-card p-10 text-center text-secondary">

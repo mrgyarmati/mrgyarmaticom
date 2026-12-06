@@ -45,7 +45,15 @@ export const SiteSettings: GlobalConfig = {
               localized: true,
               admin: { description: 'Default meta description and footer blurb.' },
             },
-            { name: 'authorName', type: 'text', required: true, defaultValue: 'Peter Gyarmati' },
+            {
+              name: 'authorName',
+              type: 'text',
+              required: true,
+              // Hungarian puts the family name first.
+              localized: true,
+              defaultValue: ({ locale }: { locale?: string }) =>
+                locale === 'en' ? 'Peter Gyarmati' : 'Gyarmati Péter',
+            },
             { name: 'email', label: 'Contact email', type: 'email' },
             {
               name: 'defaultOgImage',

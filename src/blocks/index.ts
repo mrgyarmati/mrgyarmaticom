@@ -94,6 +94,20 @@ export const VideoBlock: Block = {
       admin: { condition: (_, sibling) => sibling?.source === 'youtube' },
     },
     {
+      // The player only loads on click, and the page never fetches YouTube's own thumbnail
+      // (that would contact Google before the visitor chose to). Upload a still here instead.
+      name: 'poster',
+      label: 'Preview image',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { contains: 'image' } },
+      admin: {
+        condition: (_, sibling) => sibling?.source === 'youtube',
+        description:
+          'Shown before the video is loaded. Optional; without it a plain panel is shown.',
+      },
+    },
+    {
       name: 'file',
       type: 'upload',
       relationTo: 'media',
