@@ -45,6 +45,8 @@ Ha feliratkozol a hírlevélre, a feliratkozáshoz szükséges adatokat kezelem.
 
 A hírlevél célja, hogy e-mailben értesítést küldjek, amikor új bejegyzés jelenik meg a mrgyarmati.com oldalon. Nem szeretnék kéretlen, gyakori leveleket küldeni. A feliratkozás önkéntes, és bármikor leiratkozhatsz.
 
+A feliratkozás után egy megerősítő e-mailt küldök; csak akkor kapsz értesítőket, ha a benne lévő linkre kattintva megerősíted, hogy valóban te iratkoztál fel. A megerősítés után egy üdvözlő levelet is küldök. Ha nem erősíted meg a feliratkozást, nem küldök több levelet az adott címre.
+
 ### Hozzászólások
 
 Ha hozzászólást írsz egy bejegyzéshez, a megadott nevet, a hozzászólás szövegét, a bejegyzést, amelyhez írtad, és a beküldés időpontját tárolom. A visszaélések és a kéretlen tartalmak kiszűrésére egy álnevesített azonosítót is tárolok, amelyet az IP-címedből egy titkos kulccsal kiegészített, egyirányú hash-függvénnyel képzek; magát az IP-címet nem tárolom. A hozzászóláshoz nem kérek e-mail-címet, és nem kell fiókot létrehoznod.
@@ -193,6 +195,8 @@ The exact information recorded and how long it is kept depend on the providers a
 If you subscribe to the newsletter, I process the information needed to manage your subscription. This is primarily your email address. Depending on the newsletter workflow, this may also include your subscription status, the date and time of consent, confirmation or unsubscribe status, and technical information needed to deliver emails.
 
 The newsletter is used to email you when a new post is published on mrgyarmati.com. The aim is to send relevant post notifications, not a stream of unnecessary emails. Subscription is voluntary and you can unsubscribe at any time.
+
+After you sign up, I send a confirmation email. You only get notifications once you confirm, through the link in that email, that it was you who signed up. After confirming, you also get a welcome email. If you do not confirm, no further emails are sent to that address.
 
 ### Comments
 

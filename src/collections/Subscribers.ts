@@ -6,7 +6,8 @@ import { newUnsubscribeToken } from '@/lib/newsletter'
 /**
  * Newsletter sign-ups from the site. Rows are only ever created server-side by the
  * subscribe action (Local API), so the public REST/GraphQL APIs expose nothing here.
- * New-post emails go out through Resend (src/lib/newsletter.ts). Unsubscribing keeps the row
+ * Double opt-in (src/lib/subscription.ts): a sign-up gets a confirmation email, and only
+ * confirmed addresses get new-post emails, which go out through Resend (src/lib/newsletter.ts). Unsubscribing keeps the row
  * with `unsubscribedAt` set, so the address is not emailed again (a minimal suppression record).
  */
 export const Subscribers: CollectionConfig = {
@@ -14,7 +15,7 @@ export const Subscribers: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     group: 'Admin',
-    defaultColumns: ['email', 'consentLocale', 'consentedAt', 'unsubscribedAt'],
+    defaultColumns: ['email', 'consentLocale', 'confirmedAt', 'unsubscribedAt'],
   },
   hooks: {
     beforeChange: [
@@ -45,6 +46,29 @@ export const Subscribers: CollectionConfig = {
     },
     { name: 'consentLocale', label: 'Consent language', type: 'text', admin: { readOnly: true } },
     { name: 'consentText', label: 'Consent wording', type: 'textarea', admin: { readOnly: true } },
+    // Double opt-in: set when the owner clicks the link in the confirmation email. Only
+    // confirmed addresses get new-post emails.
+    {
+      name: 'confirmedAt',
+      label: 'Confirmed',
+      type: 'date',
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      name: 'confirmSentAt',
+      label: 'Confirmation email sent',
+      type: 'date',
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+    },
+    // Secret key in the confirmation link; cleared once used. Never shown publicly.
+    {
+      name: 'confirmToken',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { hidden: true },
+      access: { read: isAdminField },
+    },
     {
       name: 'unsubscribedAt',
       label: 'Unsubscribed',

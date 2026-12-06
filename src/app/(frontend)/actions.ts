@@ -8,6 +8,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { privacyEmail } from '@/legal'
 import { allow, clientIp, hashIp } from '@/lib/rate-limit'
 import { passesTurnstile } from '@/lib/turnstile'
+import { confirmByToken, requestSubscription } from '@/lib/subscription'
 import { unsubscribeByToken } from '@/lib/unsubscribe'
 
 /** `at` changes on every failure so the form can request a fresh human-check token. */
@@ -45,26 +46,9 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
   }
 
   try {
-    const payload = await getPayload({ config })
-    const { docs } = await payload.find({
-      collection: 'subscribers',
-      where: { email: { equals: email } },
-      limit: 1,
-      depth: 0,
-      select: { email: true },
-    })
-    // Same answer whether or not the address was already there, so the form can't be used to probe the list.
-    // A repeat sign-up refreshes the consent record.
-    if (docs.length === 0) {
-      await payload.create({ collection: 'subscribers', data: { email, ...consent } })
-    } else {
-      // Signing up again after unsubscribing is a fresh opt-in.
-      await payload.update({
-        collection: 'subscribers',
-        id: docs[0].id,
-        data: { ...consent, unsubscribedAt: null },
-      })
-    }
+    // Double opt-in: emails a confirmation link. Same answer whether or not the address was
+    // already on the list, so the form can't be used to probe it.
+    await requestSubscription(email, consent)
     return { status: 'ok', message: dict.newsletter.ok }
   } catch {
     return fail(dict.forms.serverError)
@@ -158,6 +142,28 @@ export async function unsubscribe(_prev: FormState, formData: FormData): Promise
     return ok
       ? { status: 'ok', message: dict.unsubscribe.done }
       : fail(dict.unsubscribe.invalid.replace('{email}', privacyEmail))
+  } catch {
+    return fail(dict.forms.serverError)
+  }
+}
+
+// ---- Newsletter confirmation (double opt-in) --------------------------------
+
+export async function confirmSubscription(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const dict = dictionaryFor(formData)
+  if (!(await allow('confirm', 10, 10 * 60_000))) return fail(dict.forms.tooMany)
+  try {
+    const result = await confirmByToken(formData.get('token'))
+    if (result === 'confirmed') return { status: 'ok', message: dict.confirmSubscription.done }
+    return fail(
+      (result === 'expired'
+        ? dict.confirmSubscription.expired
+        : dict.confirmSubscription.invalid
+      ).replace('{email}', privacyEmail),
+    )
   } catch {
     return fail(dict.forms.serverError)
   }

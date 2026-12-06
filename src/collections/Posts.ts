@@ -4,6 +4,7 @@ import { authenticated, authenticatedOrPublished } from '@/access'
 import { articleEditor } from '@/fields/editor'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
+import { contentImportField, importContentEndpoint } from '@/fields/contentImport'
 import { emailSubscribersOnPublish } from '@/hooks/newsletter'
 import { revalidateOnDelete, revalidatePublished } from '@/hooks/revalidate'
 import { localePath, toLocale } from '@/i18n/config'
@@ -35,6 +36,7 @@ export const Posts: CollectionConfig = {
       schedulePublish: true,
     },
   },
+  endpoints: [importContentEndpoint('posts', 'content')],
   hooks: {
     beforeChange: [
       ({ data, originalDoc }) => {
@@ -75,6 +77,7 @@ export const Posts: CollectionConfig = {
               required: true,
               localized: true,
             },
+            contentImportField,
           ],
         },
         {
