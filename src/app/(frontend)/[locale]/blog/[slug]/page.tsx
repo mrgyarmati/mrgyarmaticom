@@ -12,6 +12,7 @@ import { RichText } from '@/components/RichText'
 import { Chip } from '@/components/ui'
 import { htmlLang, localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { TableOfContents } from '@/components/TableOfContents'
 import { formatDate, getToc, populated, readingTime } from '@/lib/content'
 import { serverUrl } from '@/lib/preview'
 import {
@@ -168,23 +169,7 @@ export default async function PostPage({ params }: Props) {
 
       <div className="wrap grid gap-10 pt-10 pb-16 md:pb-20 lg:grid-cols-[1fr_minmax(0,640px)_1fr] lg:gap-[72px]">
         <aside className="lg:justify-self-end">
-          {toc.length > 1 && (
-            <nav aria-label={dict.onThisPage} className="lg:sticky lg:top-24 lg:w-[220px]">
-              <h2 className="label-caps">{dict.onThisPage}</h2>
-              <ol className="mt-3.5 space-y-2.5 font-sans text-sm leading-6">
-                {toc.map((item) => (
-                  <li key={item.id} className={item.level === 3 ? 'pl-4' : undefined}>
-                    <a
-                      href={`#${item.id}`}
-                      className="text-secondary transition-colors hover:text-ink"
-                    >
-                      {item.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
+          {toc.length > 1 && <TableOfContents items={toc} label={dict.onThisPage} />}
         </aside>
 
         <div className="min-w-0">
