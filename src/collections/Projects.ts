@@ -4,6 +4,7 @@ import { authenticated, authenticatedOrPublished } from '@/access'
 import { articleEditor } from '@/fields/editor'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
+import { contentImportField, importContentEndpoint } from '@/fields/contentImport'
 import { revalidateOnDelete, revalidatePublished } from '@/hooks/revalidate'
 import { localePath, toLocale } from '@/i18n/config'
 import { previewUrl } from '@/lib/preview'
@@ -29,6 +30,7 @@ export const Projects: CollectionConfig = {
   },
   defaultSort: 'order',
   versions: { maxPerDoc: 20, drafts: { autosave: { interval: 800 } } },
+  endpoints: [importContentEndpoint('projects', 'description')],
   hooks: {
     afterChange: [revalidatePublished],
     afterDelete: [revalidateOnDelete],
@@ -51,6 +53,7 @@ export const Projects: CollectionConfig = {
             },
             { name: 'cover', type: 'upload', relationTo: 'media' },
             { name: 'description', type: 'richText', editor: articleEditor, localized: true },
+            contentImportField,
           ],
         },
         {

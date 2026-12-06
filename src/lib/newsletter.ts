@@ -15,15 +15,37 @@ import { serverUrl } from '@/lib/preview'
 export const newsletterEnabled = () =>
   process.env.NEWSLETTER_ENABLED === 'true' && Boolean(process.env.RESEND_API_KEY)
 
-const templates: Record<Locale, string> = {
-  hu: process.env.RESEND_TEMPLATE_NEW_POST_HU || 'mr-gyarmati-j-blogbejegyzs-hu',
-  en: process.env.RESEND_TEMPLATE_NEW_POST_EN || 'mr-gyarmati-new-blog-post-en',
+/** Published Resend templates (aliases), one per language; env vars override the defaults. */
+const templates: Record<'newPost' | 'confirm' | 'welcome', Record<Locale, string>> = {
+  newPost: {
+    hu: process.env.RESEND_TEMPLATE_NEW_POST_HU || 'mr-gyarmati-new-post-hu',
+    en: process.env.RESEND_TEMPLATE_NEW_POST_EN || 'mr-gyarmati-new-post-en',
+  },
+  confirm: {
+    hu: process.env.RESEND_TEMPLATE_CONFIRM_HU || 'mr-gyarmati-confirmation-hu',
+    en: process.env.RESEND_TEMPLATE_CONFIRM_EN || 'mr-gyarmati-confirmation-en',
+  },
+  welcome: {
+    hu: process.env.RESEND_TEMPLATE_WELCOME_HU || 'mr-gyarmati-welcome-hu',
+    en: process.env.RESEND_TEMPLATE_WELCOME_EN || 'mr-gyarmati-welcome-en',
+  },
 }
+
+/** How long a confirmation link stays valid. */
+export const CONFIRM_TTL_DAYS = 7
 
 const from = () =>
   `${process.env.EMAIL_FROM_NAME || 'Mr. Gyarmati'} <${process.env.EMAIL_FROM_ADDRESS || 'hello@mrgyarmati.com'}>`
 
 export const newUnsubscribeToken = () => randomBytes(24).toString('base64url')
+export const newConfirmToken = newUnsubscribeToken
+
+/** Tokens are 24 random bytes in base64url (32 characters). */
+export const isToken = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(value)
+
+export const confirmPageUrl = (locale: Locale, token: string) =>
+  `${serverUrl}${localePath(locale, '/newsletter/confirm')}?token=${encodeURIComponent(token)}`
 
 export const unsubscribePageUrl = (locale: Locale, token: string) =>
   `${serverUrl}${localePath(locale, '/unsubscribe')}?token=${encodeURIComponent(token)}`
@@ -67,8 +89,13 @@ export async function sendNewPost(
     pagination: false,
     depth: 0,
     req,
+    // Double opt-in: only addresses whose owner clicked the confirmation link.
     where: {
-      and: [{ consentedAt: { exists: true } }, { unsubscribedAt: { exists: false } }],
+      and: [
+        { consentedAt: { exists: true } },
+        { confirmedAt: { exists: true } },
+        { unsubscribedAt: { exists: false } },
+      ],
     },
   })
 
@@ -89,12 +116,9 @@ export async function sendNewPost(
     emails.push({
       from: from(),
       to: [subscriber.email],
-      headers: {
-        'List-Unsubscribe': `<${oneClickUrl(token)}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
+      headers: unsubscribeHeaders(token),
       template: {
-        id: templates[locale],
+        id: templates.newPost[locale],
         variables: {
           POST_TITLE: post.title,
           POST_EXCERPT: post.excerpt.slice(0, 1900),
@@ -118,16 +142,71 @@ export async function sendNewPost(
   return outcome
 }
 
-async function postBatch(batch: unknown[], idempotencyKey: string): Promise<string | null> {
+/** Unsubscribe headers for mail apps (RFC 8058 one-click). */
+const unsubscribeHeaders = (token: string) => ({
+  'List-Unsubscribe': `<${oneClickUrl(token)}>`,
+  'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+})
+
+/**
+ * Transactional emails (confirm and welcome). Returns false when not sent. With
+ * NEWSLETTER_ENABLED off nothing is sent; outside production the confirmation link is logged
+ * instead, so the flow can be tested locally without emailing anyone.
+ */
+async function sendOne(email: Record<string, unknown>, devLink?: string): Promise<boolean> {
+  if (!newsletterEnabled()) {
+    if (process.env.NODE_ENV !== 'production' && devLink) {
+      console.info(`[newsletter] NEWSLETTER_ENABLED is off; not emailed. Link: ${devLink}`)
+    } else {
+      console.warn('[newsletter] NEWSLETTER_ENABLED is off; email not sent.')
+    }
+    return false
+  }
+  const error = await post('https://api.resend.com/emails', email)
+  if (error) console.error(`[newsletter] ${error}`)
+  return !error
+}
+
+export function sendConfirmation(to: string, locale: Locale, token: string) {
+  const link = confirmPageUrl(locale, token)
+  return sendOne(
+    {
+      from: from(),
+      to: [to],
+      template: { id: templates.confirm[locale], variables: { CONFIRM_LINK: link } },
+    },
+    link,
+  )
+}
+
+export function sendWelcome(to: string, locale: Locale, unsubscribeToken: string) {
+  return sendOne({
+    from: from(),
+    to: [to],
+    headers: unsubscribeHeaders(unsubscribeToken),
+    template: {
+      id: templates.welcome[locale],
+      variables: {
+        BLOG_URL: `${serverUrl}${localePath(locale, '/blog')}`,
+        UNSUBSCRIBE_LINK: unsubscribePageUrl(locale, unsubscribeToken),
+      },
+    },
+  })
+}
+
+const postBatch = (batch: unknown[], idempotencyKey: string) =>
+  post('https://api.resend.com/emails/batch', batch, idempotencyKey)
+
+async function post(url: string, body: unknown, idempotencyKey?: string): Promise<string | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch('https://api.resend.com/emails/batch', {
+    const res = await fetch(url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
         'Content-Type': 'application/json',
-        'Idempotency-Key': idempotencyKey,
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       },
-      body: JSON.stringify(batch),
+      body: JSON.stringify(body),
     })
     if (res.ok) return null
     if (res.status === 429 && attempt < 2) {

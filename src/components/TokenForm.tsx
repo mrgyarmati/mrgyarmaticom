@@ -2,16 +2,21 @@
 
 import { useActionState } from 'react'
 
-import { type FormState, unsubscribe } from '@/app/(frontend)/actions'
+import { confirmSubscription, type FormState, unsubscribe } from '@/app/(frontend)/actions'
 import { useDictionary, useLocale } from '@/i18n/client'
 
 const initial: FormState = { status: 'idle', message: '' }
+const actions = { unsubscribe, confirm: confirmSubscription }
 
-/** A button, not an automatic action: opening the link alone never unsubscribes anyone. */
-export function UnsubscribeForm({ token }: { token: string }) {
+/**
+ * A button, not an automatic action: email scanners open links to check them, so opening a
+ * link alone never unsubscribes or confirms anyone.
+ */
+export function TokenForm({ token, kind }: { token: string; kind: keyof typeof actions }) {
   const locale = useLocale()
-  const dict = useDictionary().unsubscribe
-  const [state, action, pending] = useActionState(unsubscribe, initial)
+  const dict = useDictionary()
+  const label = kind === 'confirm' ? dict.confirmSubscription.confirm : dict.unsubscribe.confirm
+  const [state, action, pending] = useActionState(actions[kind], initial)
 
   if (state.status === 'ok') {
     return (
@@ -30,7 +35,7 @@ export function UnsubscribeForm({ token }: { token: string }) {
         disabled={pending}
         className="inline-flex h-[50px] items-center justify-center rounded-xl bg-accent px-6 font-sans text-sm font-bold text-on-accent transition-colors hover:brightness-110 disabled:opacity-60"
       >
-        {dict.confirm}
+        {label}
       </button>
       {state.status === 'error' && (
         <p role="alert" className="mt-4 font-sans text-sm text-ink">

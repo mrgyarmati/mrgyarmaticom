@@ -50,7 +50,7 @@ const en = {
     emailLabel: 'Email address',
     subscribe: 'Subscribe',
     subscribing: 'Subscribing…',
-    ok: "You're on the list. Thanks for subscribing!",
+    ok: 'Almost done: check your inbox and click the link to confirm your subscription.',
     badEmail: 'That email address does not look right.',
     consent:
       'I would like to receive email notifications when a new post is published on mrgyarmati.com. I can unsubscribe at any time.',
@@ -169,6 +169,17 @@ const en = {
     hintBlog: 'blog',
     post: 'Post',
     project: 'Project',
+  },
+  confirmSubscription: {
+    eyebrow: 'Newsletter',
+    metaTitle: 'Confirm subscription',
+    title: 'Confirm your subscription',
+    body: 'Press the button to confirm that you want an email when a new post is published on mrgyarmati.com.',
+    confirm: 'Confirm subscription',
+    done: "Thanks, you're subscribed. A welcome email is on its way.",
+    invalid:
+      'This confirmation link is not valid or has already been used. If you are not subscribed yet, sign up again, or write to {email}.',
+    expired: 'This confirmation link has expired. Please sign up again to get a new one.',
   },
   unsubscribe: {
     eyebrow: 'Newsletter',
@@ -291,7 +302,7 @@ const hu: Dictionary = {
     emailLabel: 'E-mail-cím',
     subscribe: 'Feliratkozás',
     subscribing: 'Feliratkozás…',
-    ok: 'Felkerültél a listára. Köszönöm a feliratkozást!',
+    ok: 'Már csak egy lépés: nézd meg a postaládádat, és a levélben lévő linkkel erősítsd meg a feliratkozást.',
     badEmail: 'Ez az e-mail-cím nem tűnik helyesnek.',
     consent:
       'Szeretnék e-mailben értesítést kapni, amikor új bejegyzés jelenik meg a mrgyarmati.com oldalon. Bármikor leiratkozhatok.',
@@ -409,6 +420,17 @@ const hu: Dictionary = {
     hintBlog: 'blog',
     post: 'Bejegyzés',
     project: 'Projekt',
+  },
+  confirmSubscription: {
+    eyebrow: 'Hírlevél',
+    metaTitle: 'Feliratkozás megerősítése',
+    title: 'Erősítsd meg a feliratkozást',
+    body: 'A gombra kattintva megerősíted, hogy e-mailt szeretnél kapni, amikor új bejegyzés jelenik meg a mrgyarmati.com oldalon.',
+    confirm: 'Megerősítem',
+    done: 'Köszönöm, feliratkoztál. Hamarosan érkezik egy üdvözlő levél.',
+    invalid:
+      'Ez a megerősítő link nem érvényes, vagy már felhasználták. Ha még nem vagy feliratkozva, iratkozz fel újra, vagy írj a(z) {email} címre.',
+    expired: 'Ez a megerősítő link lejárt. Iratkozz fel újra, és küldök egy újat.',
   },
   unsubscribe: {
     eyebrow: 'Hírlevél',

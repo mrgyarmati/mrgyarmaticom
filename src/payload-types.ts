@@ -458,6 +458,9 @@ export interface Subscriber {
   consentedAt?: string | null;
   consentLocale?: string | null;
   consentText?: string | null;
+  confirmedAt?: string | null;
+  confirmSentAt?: string | null;
+  confirmToken?: string | null;
   unsubscribedAt?: string | null;
   unsubscribeToken?: string | null;
   updatedAt: string;
@@ -913,6 +916,9 @@ export interface SubscribersSelect<T extends boolean = true> {
   consentedAt?: T;
   consentLocale?: T;
   consentText?: T;
+  confirmedAt?: T;
+  confirmSentAt?: T;
+  confirmToken?: T;
   unsubscribedAt?: T;
   unsubscribeToken?: T;
   updatedAt?: T;

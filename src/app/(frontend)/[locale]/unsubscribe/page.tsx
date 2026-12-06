@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { UnsubscribeForm } from '@/components/UnsubscribeForm'
+import { TokenForm } from '@/components/TokenForm'
 import { toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { privacyEmail } from '@/legal'
@@ -29,7 +29,7 @@ export default async function UnsubscribePage({ params, searchParams }: Props) {
         {value ? (
           <>
             <p className="mt-6">{dict.body}</p>
-            <UnsubscribeForm token={value} />
+            <TokenForm token={value} kind="unsubscribe" />
           </>
         ) : (
           <p className="mt-6">{dict.invalid.replace('{email}', privacyEmail)}</p>
