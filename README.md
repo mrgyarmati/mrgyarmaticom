@@ -132,7 +132,7 @@ Notes:
 
 - **Migrations:** the build runs `payload migrate`. After changing a collection, block or global, run `pnpm payload migrate:create` and commit the new file in `src/migrations/`.
 - **Scheduled publishing** is triggered by the Vercel cron in `vercel.json` once a day at 06:00 UTC (the Hobby plan allows one run per day), so a scheduled post goes live at the next 06:00 after its time. Vercel sends `CRON_SECRET` automatically.
-- **Email:** no adapter is configured yet, so password-reset emails are only logged. Add Resend before relying on "forgot password".
+- **Email:** Payload sends through [Resend](https://resend.com) when `RESEND_API_KEY` is set; without it, emails such as password resets are only written to the server log. In Resend, add `mrgyarmati.com` under Domains and create the DNS records it shows (SPF, DKIM, optional DMARC), wait until it reads *Verified*, then create a sending-access API key → `RESEND_API_KEY` in Vercel and redeploy. The from address defaults to `Mr. Gyarmati <hello@mrgyarmati.com>` (`EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`). New-post emails: with `NEWSLETTER_ENABLED=true`, the first publish of a post (with "Email subscribers when published" ticked) emails every subscriber who opted in, through the published Resend templates `RESEND_TEMPLATE_NEW_POST_HU` / `_EN`, once per post (log: Admin → Newsletter sends). Each email has a personal unsubscribe link (`/unsubscribe`) and one-click List-Unsubscribe headers (`/next/unsubscribe`).
 - **Newsletter:** the home-page form stores addresses in the `Subscribers` collection; nothing is sent yet. Connect Buttondown or Resend when the newsletter starts.
 
 ## Working on this repo with Claude Code

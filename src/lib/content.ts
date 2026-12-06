@@ -46,7 +46,7 @@ export function plainText(content: unknown): string {
     .trim()
 }
 
-export type TocItem ={ id: string; text: string; level: 2 | 3 }
+export type TocItem = { id: string; text: string; level: 2 | 3 }
 
 /** Stable, unique anchor ids for headings; used by both the TOC and the renderer. */
 export function createHeadingIds() {
@@ -117,7 +117,9 @@ export function postMeta(locale: Locale, post: Pick<Post, 'publishedAt' | 'conte
 }
 
 /** Narrow a relationship that may be an id or a populated document. */
-export function populated<T extends { id: number }>(value: number | T | null | undefined): T | null {
+export function populated<T extends { id: number }>(
+  value: number | T | null | undefined,
+): T | null {
   return value && typeof value === 'object' ? value : null
 }
 

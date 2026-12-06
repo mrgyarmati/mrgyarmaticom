@@ -23,7 +23,9 @@ export async function Comments({ postId, locale }: { postId: number; locale: Loc
             {comments.map((comment) => (
               <li key={comment.id} className="rounded-xl border border-line bg-card px-5 py-4">
                 <p className="flex flex-wrap items-baseline gap-x-3">
-                  <span className="font-sans text-[15px] font-semibold text-ink">{comment.name}</span>
+                  <span className="font-sans text-[15px] font-semibold text-ink">
+                    {comment.name}
+                  </span>
                   <time dateTime={comment.createdAt} className="meta">
                     {formatDate(locale, comment.createdAt)}
                   </time>

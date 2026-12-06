@@ -11,13 +11,7 @@ import { localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { parseHighlight, populated } from '@/lib/content'
 import { serverUrl } from '@/lib/preview'
-import {
-  countProjectPosts,
-  getCategories,
-  getPosts,
-  getSiteSettings,
-  getTags,
-} from '@/lib/queries'
+import { countProjectPosts, getCategories, getPosts, getSiteSettings, getTags } from '@/lib/queries'
 import { alternates, jsonLd } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: string }> }
@@ -127,7 +121,9 @@ export default async function HomePage({ params }: Props) {
               <div className="flex flex-wrap items-center gap-3">
                 <Chip tone="red">{dict.home.featuredProject}</Chip>
                 <p className="meta uppercase">
-                  {[dict.projects.stage[featured.stage], featured.engine].filter(Boolean).join(' — ')}
+                  {[dict.projects.stage[featured.stage], featured.engine]
+                    .filter(Boolean)
+                    .join(' — ')}
                 </p>
               </div>
               <h2 id="featured-heading" className="h-section">

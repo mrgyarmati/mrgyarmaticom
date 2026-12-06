@@ -61,7 +61,11 @@ export const getNavigation = cache(async (locale: Locale) => {
 
 export async function getPosts(
   locale: Locale,
-  { page = 1, limit = POSTS_PER_PAGE, where }: { page?: number; limit?: number; where?: Where } = {},
+  {
+    page = 1,
+    limit = POSTS_PER_PAGE,
+    where,
+  }: { page?: number; limit?: number; where?: Where } = {},
 ) {
   const payload = await client()
   return payload.find({
@@ -101,7 +105,9 @@ export const getPostBySlug = cache(async (locale: Locale, slug: string): Promise
 })
 
 /** Slugs are shared by both languages, so this needs no locale. */
-export async function getAllSlugs(collection: 'posts' | 'projects' | 'categories' | 'tags' | 'series') {
+export async function getAllSlugs(
+  collection: 'posts' | 'projects' | 'categories' | 'tags' | 'series',
+) {
   const payload = await client()
   const hasDrafts = collection === 'posts' || collection === 'projects'
   const { docs } = await payload.find({

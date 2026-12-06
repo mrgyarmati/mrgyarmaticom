@@ -80,17 +80,32 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
             />
             <figcaption className="flex items-center gap-4 font-sans text-xs text-white/80">
               {items.length > 1 && (
-                <button type="button" onClick={() => step(-1)} className="p-2" aria-label={dict.prevImage}>
+                <button
+                  type="button"
+                  onClick={() => step(-1)}
+                  className="p-2"
+                  aria-label={dict.prevImage}
+                >
                   <Icon name="arrow" className="rotate-180" />
                 </button>
               )}
               <span>{current.caption || current.alt}</span>
               {items.length > 1 && (
-                <button type="button" onClick={() => step(1)} className="p-2" aria-label={dict.nextImage}>
+                <button
+                  type="button"
+                  onClick={() => step(1)}
+                  className="p-2"
+                  aria-label={dict.nextImage}
+                >
                   <Icon name="arrow" />
                 </button>
               )}
-              <button type="button" onClick={() => setOpen(null)} className="p-2" aria-label={dict.close}>
+              <button
+                type="button"
+                onClick={() => setOpen(null)}
+                className="p-2"
+                aria-label={dict.close}
+              >
                 <Icon name="close" />
               </button>
             </figcaption>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PostGrid, projectFacts, stageTone, StoreLinks } from '@/components/cards'
+import { ClickToLoad } from '@/components/blocks/ClickToLoad'
 import { Gallery, type GalleryItem } from '@/components/blocks/Gallery'
 import { MediaImage, mediaSrc } from '@/components/MediaImage'
 import { RichText } from '@/components/RichText'
@@ -47,6 +48,8 @@ export default async function ProjectPage({ params }: Props) {
   })
   const facts = projectFacts(project)
   const trailer = youtubeId(project.trailerUrl)
+  // The trailer's preview is the project's own cover image, never a YouTube thumbnail.
+  const cover = populated(project.cover)
 
   const screenshots: GalleryItem[] = []
   for (const shot of project.screenshots ?? []) {
@@ -82,14 +85,12 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className="wrap pt-10">
         {trailer ? (
-          <iframe
+          <ClickToLoad
+            kind="youtube"
             src={`https://www.youtube-nocookie.com/embed/${trailer}`}
             title={dict.trailer(project.title)}
-            loading="lazy"
-            className="aspect-video w-full rounded-[20px] border border-line bg-code-bg"
-            allow="fullscreen; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
+            poster={cover?.url ? { src: mediaSrc(cover.url), alt: cover.alt } : null}
+            className="rounded-[20px]"
           />
         ) : (
           populated(project.cover) && (
@@ -120,7 +121,11 @@ export default async function ProjectPage({ params }: Props) {
         </section>
       )}
 
-      <section id="devlogs" className="wrap scroll-mt-24 pt-14 pb-20 md:pb-28" aria-labelledby="devlogs-heading">
+      <section
+        id="devlogs"
+        className="wrap scroll-mt-24 pt-14 pb-20 md:pb-28"
+        aria-labelledby="devlogs-heading"
+      >
         <h2 id="devlogs-heading" className="h-section mb-8">
           {dict.devlogs}
         </h2>

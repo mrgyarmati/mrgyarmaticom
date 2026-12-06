@@ -40,7 +40,9 @@ export async function GET(
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <description>${escape(post.excerpt)}</description>${
-        post.publishedAt ? `\n      <pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>` : ''
+        post.publishedAt
+          ? `\n      <pubDate>${new Date(post.publishedAt).toUTCString()}</pubDate>`
+          : ''
       }${category ? `\n      <category>${escape(category.name)}</category>` : ''}
     </item>`
     })

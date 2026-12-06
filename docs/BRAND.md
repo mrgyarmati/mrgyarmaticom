@@ -53,14 +53,14 @@ Clear space: keep at least the height of the "M" in the wordmark free on every s
 
 Taken from `MrGyarmati Mascot v2.png` and the YouTube banner.
 
-| Name | Hex | Role |
-| --- | --- | --- |
+| Name             | Hex       | Role                                                                             |
+| ---------------- | --------- | -------------------------------------------------------------------------------- |
 | **Gyarmati Red** | `#E63946` | Primary brand colour: banner backgrounds, avatar background, buttons, highlights |
-| **Deep Navy** | `#031D2B` | Outlines, dark backgrounds, text on cream |
-| **Hoodie Blue** | `#13506D` | Secondary colour: panels, secondary buttons, illustrations |
-| **Cream** | `#FAE3B0` | Light surfaces, the ring behind the mascot, text on navy |
-| **Off-white** | `#F1FAEE` | Text on red (wordmark on the YouTube banner) |
-| **Skin** | `#FFAF73` | Illustration only, never for UI or text |
+| **Deep Navy**    | `#031D2B` | Outlines, dark backgrounds, text on cream                                        |
+| **Hoodie Blue**  | `#13506D` | Secondary colour: panels, secondary buttons, illustrations                       |
+| **Cream**        | `#FAE3B0` | Light surfaces, the ring behind the mascot, text on navy                         |
+| **Off-white**    | `#F1FAEE` | Text on red (wordmark on the YouTube banner)                                     |
+| **Skin**         | `#FFAF73` | Illustration only, never for UI or text                                          |
 
 Pairings that read well: Off-white or Cream on Red · Cream on Navy · Navy on Cream. Avoid Red text on Navy at small sizes (low contrast).
 

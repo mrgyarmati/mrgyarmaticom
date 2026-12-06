@@ -32,93 +32,88 @@ export default async function OpengraphImage({
 }) {
   const { locale: raw, slug } = await params
   const locale = toLocale(raw)
-  const [post, settings] = await Promise.all([
-    getPostBySlug(locale, slug),
-    getSiteSettings(locale),
-  ])
+  const [post, settings] = await Promise.all([getPostBySlug(locale, slug), getSiteSettings(locale)])
   const title = post?.title ?? settings.siteName
   const category = populated(post?.category)?.name
   const cover = await loadCover(socialImage(post?.seo?.image) ?? socialImage(post?.coverImage))
 
   return new ImageResponse(
-    (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        background: '#031d2b',
+        color: '#f1faee',
+      }}
+    >
+      {cover && (
+        // eslint-disable-next-line @next/next/no-img-element -- next/og renders plain <img>
+        <img
+          src={cover}
+          alt=""
+          width={1200}
+          height={630}
+          style={{ position: 'absolute', inset: 0, objectFit: 'cover' }}
+        />
+      )}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          background: cover
+            ? 'linear-gradient(180deg, rgba(3,29,43,0.72) 0%, rgba(3,29,43,0.94) 70%)'
+            : 'transparent',
+        }}
+      />
       <div
         style={{
           position: 'relative',
           width: '100%',
-          height: '100%',
           display: 'flex',
-          background: '#031d2b',
-          color: '#f1faee',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: 72,
+          borderLeft: '16px solid #e63946',
         }}
       >
-        {cover && (
-          // eslint-disable-next-line @next/next/no-img-element -- next/og renders plain <img>
-          <img
-            src={cover}
-            alt=""
-            width={1200}
-            height={630}
-            style={{ position: 'absolute', inset: 0, objectFit: 'cover' }}
-          />
-        )}
         <div
           style={{
-            position: 'absolute',
-            inset: 0,
             display: 'flex',
-            background: cover
-              ? 'linear-gradient(180deg, rgba(3,29,43,0.72) 0%, rgba(3,29,43,0.94) 70%)'
-              : 'transparent',
-          }}
-        />
-        <div
-          style={{
-            position: 'relative',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: 72,
-            borderLeft: '16px solid #e63946',
+            fontSize: 26,
+            letterSpacing: 6,
+            textTransform: 'uppercase',
+            color: '#ff8a93',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              fontSize: 26,
-              letterSpacing: 6,
-              textTransform: 'uppercase',
-              color: '#ff8a93',
-            }}
-          >
-            {category ?? 'Blog'}
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              fontSize: title.length > 60 ? 60 : 74,
-              fontWeight: 700,
-              lineHeight: 1.1,
-              letterSpacing: -2,
-            }}
-          >
-            {title}
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: 28,
-              color: '#cddbe0',
-            }}
-          >
-            <span>{settings.siteName}</span>
-            <span>{settings.authorName}</span>
-          </div>
+          {category ?? 'Blog'}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            fontSize: title.length > 60 ? 60 : 74,
+            fontWeight: 700,
+            lineHeight: 1.1,
+            letterSpacing: -2,
+          }}
+        >
+          {title}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: 28,
+            color: '#cddbe0',
+          }}
+        >
+          <span>{settings.siteName}</span>
+          <span>{settings.authorName}</span>
         </div>
       </div>
-    ),
+    </div>,
     size,
   )
 }

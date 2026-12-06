@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { searchPlugin } from '@payloadcms/plugin-search'
 import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'url'
 
 import { Comments } from './collections/Comments'
 import { Media } from './collections/Media'
+import { NewsletterSends } from './collections/NewsletterSends'
 import { Posts } from './collections/Posts'
 import { Projects } from './collections/Projects'
 import { Subscribers } from './collections/Subscribers'
@@ -33,6 +35,16 @@ if (isProduction && process.env.NEXT_PHASE !== 'phase-production-build' && secre
 
 // Media goes to Cloudflare R2 (S3-compatible) once the bucket is configured; local disk otherwise.
 const useR2 = Boolean(process.env.S3_BUCKET)
+
+// Email (admin password resets) goes through Resend once an API key is set. Without one,
+// Payload writes each email to the server log instead of sending it (fine for local development).
+const email = process.env.RESEND_API_KEY
+  ? resendAdapter({
+      apiKey: process.env.RESEND_API_KEY,
+      defaultFromAddress: process.env.EMAIL_FROM_ADDRESS || 'hello@mrgyarmati.com',
+      defaultFromName: process.env.EMAIL_FROM_NAME || 'Mr. Gyarmati',
+    })
+  : undefined
 
 export default buildConfig({
   serverURL: serverUrl,
@@ -67,9 +79,21 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Posts, Projects, Series, Categories, Tags, Comments, Media, Users, Subscribers],
+  collections: [
+    Posts,
+    Projects,
+    Series,
+    Categories,
+    Tags,
+    Comments,
+    Media,
+    Users,
+    Subscribers,
+    NewsletterSends,
+  ],
   globals: [SiteSettings, Navigation],
   editor: simpleEditor,
+  email,
   secret,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

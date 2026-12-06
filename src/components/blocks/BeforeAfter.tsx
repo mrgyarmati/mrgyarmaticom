@@ -27,9 +27,21 @@ export function BeforeAfter({
       className="relative overflow-hidden rounded-xl border border-line select-none"
       style={{ aspectRatio: `${width} / ${height}` }}
     >
-      <Image src={after.src} alt={after.alt} fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
+      <Image
+        src={after.src}
+        alt={after.alt}
+        fill
+        sizes="(min-width: 768px) 640px, 100vw"
+        className="object-cover"
+      />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-        <Image src={before.src} alt={before.alt} fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
+        <Image
+          src={before.src}
+          alt={before.alt}
+          fill
+          sizes="(min-width: 768px) 640px, 100vw"
+          className="object-cover"
+        />
       </div>
 
       <span className="absolute top-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 font-sans text-[11px] font-bold text-cream">

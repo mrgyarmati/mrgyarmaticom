@@ -89,7 +89,13 @@ export const Projects: CollectionConfig = {
                       admin: { width: '25%' },
                     },
                     { name: 'label', type: 'text', required: true, admin: { width: '25%' } },
-                    { name: 'url', label: 'URL', type: 'text', required: true, admin: { width: '50%' } },
+                    {
+                      name: 'url',
+                      label: 'URL',
+                      type: 'text',
+                      required: true,
+                      admin: { width: '50%' },
+                    },
                   ],
                 },
               ],
@@ -100,7 +106,10 @@ export const Projects: CollectionConfig = {
               localized: true,
               maxRows: 4,
               labels: { singular: 'Fact', plural: 'Facts' },
-              admin: { description: 'Headline numbers for the featured card, e.g. "Q1 2027" / "Demo target".' },
+              admin: {
+                description:
+                  'Headline numbers for the featured card, e.g. "Q1 2027" / "Demo target".',
+              },
               fields: [
                 {
                   type: 'row',
