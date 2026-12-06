@@ -198,7 +198,7 @@ export interface Post {
     image?: (number | null) | Media;
   };
   /**
-   * URL segment. Leave empty to generate it from the title.
+   * URL segment, per language. Leave empty to generate it from the title on save.
    */
   slug: string;
   category: number | Category;
@@ -271,7 +271,7 @@ export interface Series {
   id: number;
   title: string;
   /**
-   * URL segment. Leave empty to generate it from the title.
+   * URL segment, per language. Leave empty to generate it from the title on save.
    */
   slug: string;
   description?: string | null;
@@ -349,7 +349,7 @@ export interface Project {
     image?: (number | null) | Media;
   };
   /**
-   * URL segment. Leave empty to generate it from the title.
+   * URL segment, per language. Leave empty to generate it from the title on save.
    */
   slug: string;
   stage: 'in-development' | 'released' | 'prototype' | 'on-hold';
@@ -371,7 +371,7 @@ export interface Category {
   id: number;
   name: string;
   /**
-   * URL segment. Leave empty to generate it from the name.
+   * URL segment, per language. Leave empty to generate it from the name on save.
    */
   slug: string;
   description?: string | null;
@@ -386,7 +386,7 @@ export interface Tag {
   id: number;
   name: string;
   /**
-   * URL segment. Leave empty to generate it from the name.
+   * URL segment, per language. Leave empty to generate it from the name on save.
    */
   slug: string;
   updatedAt: string;

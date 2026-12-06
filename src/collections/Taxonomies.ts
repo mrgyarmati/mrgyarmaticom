@@ -33,7 +33,7 @@ export const Tags: CollectionConfig = {
   admin: { useAsTitle: 'name', group: 'Content', defaultColumns: ['name', 'slug'] },
   access,
   hooks,
-  fields: [{ name: 'name', type: 'text', required: true }, slugField('name')],
+  fields: [{ name: 'name', type: 'text', required: true, localized: true }, slugField('name')],
 }
 
 export const Series: CollectionConfig = {

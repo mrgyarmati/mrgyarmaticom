@@ -8,16 +8,29 @@ import { populated } from './content'
 import { serverUrl } from './preview'
 
 /**
- * Canonical URL, the same page in the other language (hreflang) and the RSS link.
- * `path` is language-neutral (`/blog/some-post`). Next.js replaces `alternates` wholesale,
- * so every page sets all three.
+ * A page's path without the language prefix: the same in every language (`/blog`), or one per
+ * language when the slug is translated (`{ hu: '/blog/jatekotletek', en: '/blog/game-ideas' }`).
  */
-export function alternates(locale: Locale, path: string): Metadata['alternates'] {
+export type PagePath = string | Record<Locale, string>
+
+export const pathIn = (path: PagePath, locale: Locale) =>
+  typeof path === 'string' ? path : path[locale]
+
+/** Per-language paths for a document's page, e.g. `slugPaths('/blog', slugs)`. */
+export const slugPaths = (prefix: string, slugs: Record<Locale, string>): PagePath =>
+  Object.fromEntries(locales.map((l) => [l, `${prefix}/${slugs[l]}`])) as Record<Locale, string>
+
+/**
+ * Canonical URL, the same page in the other language (hreflang) and the RSS link.
+ * Next.js replaces `alternates` wholesale, so every page sets all three. The language switch
+ * reads the hreflang links, so it lands on the translated slug.
+ */
+export function alternates(locale: Locale, path: PagePath): Metadata['alternates'] {
   return {
-    canonical: localePath(locale, path),
+    canonical: localePath(locale, pathIn(path, locale)),
     languages: {
-      ...Object.fromEntries(locales.map((l) => [htmlLang[l], localePath(l, path)])),
-      'x-default': localePath(defaultLocale, path),
+      ...Object.fromEntries(locales.map((l) => [htmlLang[l], localePath(l, pathIn(path, l))])),
+      'x-default': localePath(defaultLocale, pathIn(path, defaultLocale)),
     },
     types: { 'application/rss+xml': localePath(locale, '/rss.xml') },
   }
@@ -46,8 +59,8 @@ export function pageMetadata({
   locale: Locale
   title: string
   description?: string | null
-  /** Language-neutral path, e.g. `/blog/some-post`. */
-  path: string
+  /** Path without the language prefix, e.g. `/blog/some-post` (or one per language). */
+  path: PagePath
   image?: string
   type?: 'website' | 'article'
   publishedTime?: string | null
@@ -60,7 +73,7 @@ export function pageMetadata({
       type,
       title,
       description: description ?? undefined,
-      url: localePath(locale, path),
+      url: localePath(locale, pathIn(path, locale)),
       locale: ogLocale[locale],
       alternateLocale: locales.filter((l) => l !== locale).map((l) => ogLocale[l]),
       ...(image ? { images: [{ url: image }] } : {}),

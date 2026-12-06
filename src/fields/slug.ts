@@ -8,15 +8,20 @@ export const slugField = (source = 'title'): Field => ({
   type: 'text',
   required: true,
   unique: true,
+  localized: true,
   index: true,
   admin: {
     position: 'sidebar',
-    description: `URL segment. Leave empty to generate it from the ${source}.`,
+    description: `URL segment, per language. Leave empty to generate it from the ${source} on save.`,
   },
   hooks: {
     beforeValidate: [
-      ({ value, data }) => {
-        const base = typeof value === 'string' && value.trim() ? value : data?.[source]
+      ({ value, data, req }) => {
+        const own = typeof value === 'string' && value.trim() ? value : null
+        // Autosave runs while the title is still being typed: an empty slug would freeze a
+        // half-typed title. It is filled on the next manual save or publish instead.
+        if (!own && req?.query?.autosave) return value
+        const base = own ?? data?.[source]
         return typeof base === 'string' ? slugify(base) : value
       },
     ],

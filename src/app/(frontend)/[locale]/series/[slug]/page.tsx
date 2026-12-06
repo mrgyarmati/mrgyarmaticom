@@ -1,19 +1,24 @@
 import type { Metadata } from 'next'
 
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { PageHeader } from '@/components/ui'
 import { localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { postMeta } from '@/lib/content'
-import { getAllSlugs, getSeriesBySlug, getSeriesPosts } from '@/lib/queries'
+import {
+  localizedPaths,
+  redirectOrNotFound,
+  slugParams,
+  getSeriesBySlug,
+  getSeriesPosts,
+} from '@/lib/queries'
 import { pageMetadata, socialImage } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
-export async function generateStaticParams() {
-  return (await getAllSlugs('series')).map(({ slug }) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  return slugParams('series', params.locale)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     title: series.title,
     description: series.description,
-    path: `/series/${slug}`,
+    path: await localizedPaths('series', series, '/series'),
     image: socialImage(series.cover),
   })
 }
@@ -35,7 +40,7 @@ export default async function SeriesPage({ params }: Props) {
   const locale = toLocale(raw)
   const dict = getDictionary(locale).seriesPage
   const series = await getSeriesBySlug(locale, slug)
-  if (!series) notFound()
+  if (!series) return redirectOrNotFound('series', locale, slug, '/series')
 
   const posts = await getSeriesPosts(locale, series.id)
   const total = series.plannedParts ?? posts.length

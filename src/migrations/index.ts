@@ -5,6 +5,7 @@ import * as migration_20261206_120739_localized_author_name from './20261206_120
 import * as migration_20261206_132224_subscriber_consent from './20261206_132224_subscriber_consent'
 import * as migration_20261206_140011_newsletter_sending from './20261206_140011_newsletter_sending'
 import * as migration_20261206_182020_double_opt_in from './20261206_182020_double_opt_in'
+import * as migration_20261206_195739_localized_slugs_tags from './20261206_195739_localized_slugs_tags'
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261206_182020_double_opt_in.up,
     down: migration_20261206_182020_double_opt_in.down,
     name: '20261206_182020_double_opt_in',
+  },
+  {
+    up: migration_20261206_195739_localized_slugs_tags.up,
+    down: migration_20261206_195739_localized_slugs_tags.down,
+    name: '20261206_195739_localized_slugs_tags',
   },
 ]

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { PostGrid, projectFacts, stageTone, StoreLinks } from '@/components/cards'
 import { ClickToLoad } from '@/components/blocks/ClickToLoad'
@@ -12,13 +11,19 @@ import { Chip } from '@/components/ui'
 import { localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { populated, youtubeId } from '@/lib/content'
-import { getAllSlugs, getPosts, getProjectBySlug } from '@/lib/queries'
+import {
+  localizedPaths,
+  redirectOrNotFound,
+  slugParams,
+  getPosts,
+  getProjectBySlug,
+} from '@/lib/queries'
 import { pageMetadata, socialImage } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
-export async function generateStaticParams() {
-  return (await getAllSlugs('projects')).map(({ slug }) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  return slugParams('projects', params.locale)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     title: project.seo?.title || project.title,
     description: project.seo?.description || project.blurb,
-    path: `/projects/${project.slug}`,
+    path: await localizedPaths('projects', project, '/projects'),
     image: socialImage(project.seo?.image) ?? socialImage(project.cover),
   })
 }
@@ -40,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
   const locale = toLocale(raw)
   const dict = getDictionary(locale).projects
   const project = await getProjectBySlug(locale, slug)
-  if (!project) notFound()
+  if (!project) return redirectOrNotFound('projects', locale, slug, '/projects')
 
   const devlogs = await getPosts(locale, {
     limit: 60,
