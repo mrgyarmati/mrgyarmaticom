@@ -5,8 +5,9 @@ import { formatDate } from '@/lib/content'
 import { getComments } from '@/lib/queries'
 
 import { CommentForm } from './CommentForm'
+import { CommentText } from './CommentText'
 
-/** Approved comments (rendered as plain text) plus the form. Rendered statically with the post. */
+/** Approved comments (a safe Markdown subset, see CommentText) plus the form. Rendered statically with the post. */
 export async function Comments({ postId, locale }: { postId: number; locale: Locale }) {
   const dict = getDictionary(locale).comments
   const comments = await getComments(postId)
@@ -30,9 +31,9 @@ export async function Comments({ postId, locale }: { postId: number; locale: Loc
                     {formatDate(locale, comment.createdAt)}
                   </time>
                 </p>
-                <p className="small-copy mt-2 break-words whitespace-pre-line !text-body">
-                  {comment.body}
-                </p>
+                <div className="small-copy mt-2 !text-body">
+                  <CommentText source={comment.body} />
+                </div>
               </li>
             ))}
           </ol>

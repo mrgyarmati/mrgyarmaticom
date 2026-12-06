@@ -416,3 +416,60 @@
   background: rgb(230 57 70 / 0.16);
   border-left-color: #e63946;
 }
+
+/* ---------- Reader comments (safe Markdown subset, see CommentText) ---------- */
+
+.comment-text {
+  overflow-wrap: anywhere;
+
+  & > * + * {
+    margin-top: 0.75rem;
+  }
+  & a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  & :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  & pre {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  & ul,
+  & ol {
+    padding-left: 1.25rem;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.25rem;
+  }
+  & blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 0.875rem;
+    color: var(--secondary);
+  }
+}

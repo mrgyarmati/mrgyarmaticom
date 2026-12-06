@@ -121,22 +121,50 @@ export async function getAllSlugs(
   return docs as { slug: string; updatedAt: string }[]
 }
 
-export async function getCategories(locale: Locale): Promise<Category[]> {
+const idOf = (value: number | { id: number } | null | undefined) =>
+  typeof value === 'object' ? value?.id : value
+
+/** Category and tag ids that at least one published post uses. */
+const getUsedTaxonomy = cache(async () => {
   const payload = await client()
   const { docs } = await payload.find({
-    collection: 'categories',
-    locale,
-    limit: 100,
-    sort: 'name',
+    collection: 'posts',
     depth: 0,
+    pagination: false,
+    where: published,
+    select: { category: true, tags: true },
   })
-  return docs
+  const categories = new Set<number>()
+  const tags = new Set<number>()
+  for (const post of docs) {
+    const category = idOf(post.category)
+    if (category) categories.add(category)
+    for (const tag of post.tags ?? []) {
+      const id = idOf(tag)
+      if (id) tags.add(id)
+    }
+  }
+  return { categories, tags }
+})
+
+/** Categories with at least one published post (empty ones stay hidden until used). */
+export async function getCategories(locale: Locale): Promise<Category[]> {
+  const payload = await client()
+  const [{ docs }, used] = await Promise.all([
+    payload.find({ collection: 'categories', locale, limit: 100, sort: 'name', depth: 0 }),
+    getUsedTaxonomy(),
+  ])
+  return docs.filter((category) => used.categories.has(category.id))
 }
 
+/** Tags with at least one published post (empty ones stay hidden until used). */
 export async function getTags(): Promise<Tag[]> {
   const payload = await client()
-  const { docs } = await payload.find({ collection: 'tags', limit: 200, sort: 'name', depth: 0 })
-  return docs
+  const [{ docs }, used] = await Promise.all([
+    payload.find({ collection: 'tags', limit: 200, sort: 'name', depth: 0 }),
+    getUsedTaxonomy(),
+  ])
+  return docs.filter((tag) => used.tags.has(tag.id))
 }
 
 export async function getCategoryBySlug(locale: Locale, slug: string): Promise<Category | null> {
