@@ -135,20 +135,27 @@ export async function translatedSlug(
 /** Site settings, with any still-empty text filled from the per-language defaults. */
 export const getSiteSettings = cache(async (locale: Locale) => {
   const payload = await client()
-  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 2, locale })
+  // The texts below have per-language defaults, so they are read without falling back to the
+  // other language: an empty English field must show the English default (e.g. "Peter
+  // Gyarmati"), not the Hungarian text.
+  const [settings, own] = await Promise.all([
+    payload.findGlobal({ slug: 'site-settings', depth: 2, locale }),
+    payload.findGlobal({ slug: 'site-settings', depth: 0, locale, fallbackLocale: false }),
+  ])
   const defaults = siteDefaults[locale]
   return {
     ...settings,
-    tagline: settings.tagline || defaults.tagline,
-    description: settings.description || defaults.description,
+    authorName: own.authorName || defaults.authorName,
+    tagline: own.tagline || defaults.tagline,
+    description: own.description || defaults.description,
     home: {
       ...settings.home,
-      eyebrow: settings.home?.eyebrow || defaults.home.eyebrow,
-      title: settings.home?.title || defaults.home.title,
-      intro: settings.home?.intro || defaults.home.intro,
-      portraitCaption: settings.home?.portraitCaption || defaults.home.portraitCaption,
+      eyebrow: own.home?.eyebrow || defaults.home.eyebrow,
+      title: own.home?.title || defaults.home.title,
+      intro: own.home?.intro || defaults.home.intro,
+      portraitCaption: own.home?.portraitCaption || defaults.home.portraitCaption,
     },
-    about: { ...settings.about, heading: settings.about?.heading || defaults.about.heading },
+    about: { ...settings.about, heading: own.about?.heading || defaults.about.heading },
   }
 })
 
