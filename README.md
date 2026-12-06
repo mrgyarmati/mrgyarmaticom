@@ -2,7 +2,7 @@
 
 Devlogs, tutorials, postmortems and project pages. One TypeScript app: **Next.js 16** front end with **Payload CMS 3** running inside it, **PostgreSQL** for content, and (in production) **Cloudflare R2** for media.
 
-The full plan — stack rationale, hosting, costs, go-live checklist — is in [`docs/mrgyarmati.com — Website Development Plan.md`](docs/). The Figma file next to it is a visual reference only.
+The full plan — stack rationale, hosting, costs, go-live checklist — is kept locally in `docs/mrgyarmati.com — Website Development Plan.md` (not in the repository: only [`docs/BRAND.md`](docs/BRAND.md) is tracked; the rest of `docs/` is git-ignored).
 
 ## Run it locally
 
@@ -120,7 +120,7 @@ Known limits, so nobody assumes more than there is:
 
 ## Deploying
 
-`vercel.json` already sets the install and build commands and the daily cron. The remaining steps need your accounts; the plan in `docs/` has the full walkthrough.
+`vercel.json` already sets the install and build commands and the daily cron. The remaining steps need your accounts; the local plan in `docs/` has the full walkthrough.
 
 1. **Neon** — create a project in an EU region and copy the *pooled* connection string → `DATABASE_URL`.
 2. **Cloudflare R2** — create a bucket and an API token (Object Read & Write, that bucket only) → the `S3_*` variables. Vercel's filesystem is read-only, so production needs this. `S3_PUBLIC_URL` is optional: R2 only accepts a custom domain such as `media.mrgyarmati.com` when the domain's DNS is hosted on Cloudflare. Until then leave it empty and files are served through the site (`/api/media/file/…`).
