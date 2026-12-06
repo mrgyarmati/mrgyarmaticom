@@ -235,6 +235,11 @@
   & > * + * {
     margin-top: 1.625rem;
   }
+  /* Consecutive paragraphs sit a little closer (about 0.7 of a line), so the text reads as
+     one piece; headings, lists and blocks keep the wider gap above. */
+  & > p + p {
+    margin-top: 1.25rem;
+  }
 
   & h2,
   & h3,
