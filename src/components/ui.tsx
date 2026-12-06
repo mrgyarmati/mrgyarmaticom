@@ -19,7 +19,11 @@ export function SmartLink({
   if (isExternal(href)) {
     const newTab = !href.startsWith('mailto:')
     return (
-      <a href={href} {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...props}>
+      <a
+        href={href}
+        {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        {...props}
+      >
         {children}
       </a>
     )

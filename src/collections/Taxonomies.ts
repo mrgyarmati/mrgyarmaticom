@@ -52,7 +52,8 @@ export const Series: CollectionConfig = {
       type: 'number',
       min: 1,
       admin: {
-        description: 'Total parts planned, shown as "Part 3 of 8". Leave empty to count published parts.',
+        description:
+          'Total parts planned, shown as "Part 3 of 8". Leave empty to count published parts.',
       },
     },
     {

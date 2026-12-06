@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { type Locale, localePath, localizeHref } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { siteDefaults } from '@/i18n/site-defaults'
+import { legalPath, legalSlugs } from '@/legal'
 import { needsConsent } from '@/lib/analytics'
 import { getNavigation, getSiteSettings } from '@/lib/queries'
 
@@ -126,7 +127,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer className="mt-auto border-t border-line">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[minmax(0,340px)_1fr_auto_auto_auto] lg:gap-16">
+      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[minmax(0,340px)_1fr_auto_auto_auto_auto] lg:gap-16">
         <div className="max-w-[340px]">
           <div className="flex items-center gap-2.5">
             <Avatar size={32} />
@@ -174,6 +175,21 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             </a>
           </li>
         </FooterColumn>
+
+        <FooterColumn heading={dict.footer.legal}>
+          {legalSlugs.map((slug) => (
+            <li key={slug}>
+              <SmartLink href={localePath(locale, legalPath(slug))} className={footerLink}>
+                {dict.legal.short[slug]}
+              </SmartLink>
+            </li>
+          ))}
+          {needsConsent && (
+            <li>
+              <CookieSettingsButton className={`${footerLink} text-left`} />
+            </li>
+          )}
+        </FooterColumn>
       </div>
 
       <div className="border-t border-line">
@@ -182,7 +198,6 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             © {new Date().getFullYear()} {settings.authorName}
           </p>
           <p className="flex flex-wrap gap-x-6">
-            {needsConsent && <CookieSettingsButton className="underline hover:text-ink" />}
             <span>{dict.footer.builtWith}</span>
           </p>
         </div>

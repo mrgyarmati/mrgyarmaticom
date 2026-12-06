@@ -1,9 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 
 import { type FormState, submitComment } from '@/app/(frontend)/actions'
 import { useDictionary, useLocale } from '@/i18n/client'
+import { localePath } from '@/i18n/config'
 
 import { Turnstile } from './Turnstile'
 import { buttonClass } from './ui'
@@ -19,7 +21,10 @@ export function CommentForm({ postId }: { postId: number }) {
 
   if (state.status === 'ok') {
     return (
-      <p role="status" className="mt-8 rounded-xl border border-ok-line bg-ok-wash px-5 py-4 text-ok-text">
+      <p
+        role="status"
+        className="mt-8 rounded-xl border border-ok-line bg-ok-wash px-5 py-4 text-ok-text"
+      >
         {state.message}
       </p>
     )
@@ -79,7 +84,13 @@ export function CommentForm({ postId }: { postId: number }) {
           {pending ? dict.sending : dict.post}
         </button>
         <p id="comment-note" className="meta max-w-[420px]">
-          {dict.note}
+          {dict.note}{' '}
+          <Link
+            href={localePath(locale, '/privacy')}
+            className="underline underline-offset-2 hover:text-ink"
+          >
+            {dict.privacy}
+          </Link>
         </p>
       </div>
     </form>

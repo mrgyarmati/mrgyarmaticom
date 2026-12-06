@@ -22,13 +22,14 @@ const en = {
     elsewhere: 'Elsewhere',
     sayHello: 'Say Hello',
     rss: 'RSS feed',
+    legal: 'Legal',
     builtWith: 'Built with Next.js and Payload CMS',
-    cookieSettings: 'Cookie settings',
+    cookieSettings: 'Cookie Preferences',
   },
   home: {
     readPosts: 'Read the Blog',
     browseGames: 'Explore Projects',
-    followRss: 'or follow along via RSS',
+    followRss: 'Follow along',
     portraitAlt: (name: string) => `Illustrated portrait of ${name}`,
     latestEyebrow: 'Latest articles',
     latestTitle: 'From the Blog',
@@ -51,15 +52,19 @@ const en = {
     subscribing: 'Subscribing…',
     ok: "You're on the list. Thanks for subscribing!",
     badEmail: 'That email address does not look right.',
+    consent:
+      'I would like to receive email notifications when a new post is published on mrgyarmati.com. I can unsubscribe at any time.',
+    privacy: 'Privacy Notice',
+    needConsent: 'Please tick the box to confirm you want these emails.',
   },
   blog: {
     eyebrow: 'The blog',
-    title: 'Notes from the Workbench.',
+    title: 'Notes from the workbench.',
     intro:
-      'Articles, notes and deep dives on game development — from technical systems and tools to game design, experiments and lessons learned along the way.',
+      'I write about different parts of game development, from tools and technical systems to game design and the things I learn while working on my own projects. Sometimes I look into a specific problem; other times, I explore an idea or approach in more detail.',
     metaTitle: 'Blog',
     metaDescription:
-      'Articles, technical deep dives and personal notes on game development, game design, tools and lessons learned along the way.',
+      'Notes on game development: tools, technical systems, game design and what I learn while working on my own projects.',
     pageTitle: (page: number | string) => `Blog — page ${page}`,
     categories: 'Categories',
     all: 'All',
@@ -103,6 +108,7 @@ const en = {
     needBody: 'Please write a comment first.',
     tooManyLinks: 'Please include at most three links.',
     closed: 'Comments are closed on this post.',
+    privacy: 'Privacy Notice',
   },
   forms: {
     tooMany: 'Too many attempts. Please wait a few minutes and try again.',
@@ -119,11 +125,10 @@ const en = {
   projects: {
     eyebrow: 'Projects',
     metaTitle: 'Projects',
-    title: "Things I've Been Making.",
+    title: "What I'm working on.",
     intro:
-      'A collection of games, prototypes, game jam projects and experiments. Some are finished, some are works in progress, and some are simply ways to explore an idea or learn something new.',
-    metaDescription:
-      'Explore games, prototypes, game jam projects and experiments by Peter Gyarmati.',
+      "Here you'll find the games, prototypes and smaller experiments I'm working on. Some may grow into full games, while others remain an explored idea or a useful learning experience. I learn something from each of them.",
+    metaDescription: 'Games, prototypes and smaller experiments by Peter Gyarmati.',
     empty: 'A few things are taking shape.',
     devlogCount: (n: number) => `${n} ${n === 1 ? 'development note' : 'development notes'}`,
     projectPage: 'Project page',
@@ -142,7 +147,7 @@ const en = {
     eyebrow: 'About',
     metaTitle: 'About',
     metaDescription:
-      'Meet Peter Gyarmati, a game developer and content creator sharing videos, writing and experiments about making games.',
+      'Peter Gyarmati makes games alongside his day job and shares what he works on and learns through videos, articles and projects.',
     skills: 'What I work with',
     sayHello: 'Say Hello',
     cv: 'Download CV (PDF)',
@@ -165,6 +170,28 @@ const en = {
     post: 'Post',
     project: 'Project',
   },
+  unsubscribe: {
+    eyebrow: 'Newsletter',
+    metaTitle: 'Unsubscribe',
+    title: 'Unsubscribe from new-post emails',
+    body: 'Press the button and you will not get any more emails about new posts on mrgyarmati.com.',
+    confirm: 'Unsubscribe',
+    done: 'Done. You are unsubscribed and will not get any more new-post emails.',
+    invalid:
+      'This unsubscribe link is not valid. If you still get emails, write to {email} and I will remove you.',
+  },
+  legal: {
+    eyebrow: 'Legal',
+    updated: 'Last updated',
+    related: 'Other legal pages',
+    short: { privacy: 'Privacy Notice', cookies: 'Cookie Policy', terms: 'Terms of Use' },
+    descriptions: {
+      privacy: 'How mrgyarmati.com handles personal information, and your rights.',
+      cookies:
+        'Cookies, similar technologies and external content such as YouTube videos on mrgyarmati.com.',
+      terms: 'The terms for using mrgyarmati.com and its content.',
+    },
+  },
   notFound: {
     title: 'This page fell out of the level',
     body: 'The link is broken or the page has moved. The blog and the projects shelf are still where you left them.',
@@ -186,18 +213,33 @@ const en = {
     after: 'After',
     reveal: (a: string, b: string) => `Reveal ${a} versus ${b}`,
     video: 'YouTube video',
+    play: (title: string) => `Play video: ${title}`,
+    videoNotice:
+      'The video loads from YouTube (youtube-nocookie.com) only when you press play. YouTube may then process data about your visit.',
+    loadEmbed: (title: string) => `Load ${title}`,
+    embedNotice: (host: string) =>
+      `This content loads from ${host} only when you choose to load it. ${host} may then process data about your visit.`,
+    moreInfo: 'Cookie and External Content Policy',
     callout: { note: 'Note', tip: 'Tip', warning: 'Warning', version: 'Engine version' },
   },
   ads: { label: 'Advertisement' },
   consent: {
-    region: 'Cookie consent',
-    title: 'Cookies',
-    body: (products: string, purposes: string) =>
-      `With your permission this site uses Google ${products} cookies to ${purposes}. Nothing is loaded unless you accept, and you can change your mind any time from the footer.`,
-    purposes: { analytics: 'count visits', ads: 'measure advertising', adsense: 'show adverts' },
-    and: 'and',
-    decline: 'Decline',
-    accept: 'Accept',
+    title: 'Your privacy matters',
+    body: 'I use essential storage to make this website work. With your permission, I also use Google Analytics to understand how visitors use the site and improve its content. You can change your choice at any time.',
+    policy: 'Cookie and External Content Policy',
+    accept: 'Accept analytics',
+    reject: 'Reject optional',
+    preferences: 'Preferences',
+    prefsTitle: 'Cookie Preferences',
+    necessary: 'Necessary',
+    alwaysOn: 'always active',
+    necessaryBody:
+      'These technologies are required for the website to work and to remember your privacy choices.',
+    analytics: 'Analytics',
+    analyticsBody:
+      'Allows Google Analytics to collect information about how visitors use the website. This helps me understand which content is useful and improve the site.',
+    save: 'Save choices',
+    close: 'Close',
   },
   rss: { language: 'en-gb' },
 }
@@ -221,13 +263,14 @@ const hu: Dictionary = {
     elsewhere: 'Máshol',
     sayHello: 'Köszönj be',
     rss: 'RSS-hírcsatorna',
+    legal: 'Jogi információk',
     builtWith: 'Next.js és Payload CMS alapokon',
-    cookieSettings: 'Sütibeállítások',
+    cookieSettings: 'Süti beállítások',
   },
   home: {
     readPosts: 'Elolvasom a blogot',
     browseGames: 'Projektek megtekintése',
-    followRss: 'vagy kövesd RSS-en',
+    followRss: 'Kövesd a friss bejegyzéseket',
     portraitAlt: (name) => `Rajzolt portré: ${name}`,
     latestEyebrow: 'Legfrissebb cikkek',
     latestTitle: 'A blogról',
@@ -250,15 +293,19 @@ const hu: Dictionary = {
     subscribing: 'Feliratkozás…',
     ok: 'Felkerültél a listára. Köszönöm a feliratkozást!',
     badEmail: 'Ez az e-mail-cím nem tűnik helyesnek.',
+    consent:
+      'Szeretnék e-mailben értesítést kapni, amikor új bejegyzés jelenik meg a mrgyarmati.com oldalon. Bármikor leiratkozhatok.',
+    privacy: 'Adatkezelési tájékoztató',
+    needConsent: 'Jelöld be a négyzetet, ha szeretnéd megkapni ezeket a leveleket.',
   },
   blog: {
     eyebrow: 'A blog',
     title: 'Jegyzetek a munkapadról.',
     intro:
-      'Cikkek, jegyzetek és mélyebb elemzések a játékfejlesztésről – a technikai rendszerektől és eszközöktől a játéktervezésen és kísérleteken át az út közben megszerzett tapasztalatokig.',
+      'A blogon a játékfejlesztés különböző oldalairól írok: eszközökről, technikai megoldásokról, játéktervezésről és azokról a dolgokról, amelyeket a saját projektjeim során tanulok meg. Néha egy konkrét problémát járok körül, máskor egy ötletet vagy megközelítést vizsgálok meg részletesebben.',
     metaTitle: 'Blog',
     metaDescription:
-      'Cikkek, technikai mélyelemzések és személyes jegyzetek a játékfejlesztésről, játéktervezésről, eszközökről és az út közben szerzett tapasztalatokról.',
+      'Jegyzetek a játékfejlesztésről: eszközök, technikai megoldások, játéktervezés és mindaz, amit a saját projektjeim során tanulok.',
     pageTitle: (page) => `Blog — ${page}. oldal`,
     categories: 'Kategóriák',
     all: 'Mind',
@@ -302,6 +349,7 @@ const hu: Dictionary = {
     needBody: 'Előbb írj hozzászólást.',
     tooManyLinks: 'Legfeljebb három linket adj meg.',
     closed: 'Ennél a bejegyzésnél a hozzászólás le van zárva.',
+    privacy: 'Adatkezelési tájékoztató',
   },
   forms: {
     tooMany: 'Túl sok próbálkozás. Várj néhány percet, majd próbáld újra.',
@@ -319,8 +367,8 @@ const hu: Dictionary = {
     metaTitle: 'Projektek',
     title: 'Amiken dolgozom.',
     intro:
-      'Játékok, prototípusok, game jam projektek és kísérletek gyűjteménye. Némelyik már elkészült, mások még fejlesztés alatt állnak, és vannak olyanok is, amelyek egyszerűen egy ötlet felfedezését vagy valami új megtanulását szolgálják.',
-    metaDescription: 'Peter Gyarmati játékai, prototípusai, game jam projektjei és kísérletei.',
+      'Itt találod azokat a játékokat, prototípusokat és kisebb kísérleteket, amelyeken dolgozom. Van, amelyikből teljes játék lesz, másokból csak egy kipróbált ötlet vagy egy hasznos tapasztalat. Mindegyikből tanulok valamit.',
+    metaDescription: 'Gyarmati Péter játékai, prototípusai és kisebb kísérletei.',
     empty: 'Néhány dolog már formálódik.',
     devlogCount: (n) => `${n} fejlesztési jegyzet`,
     projectPage: 'Projektoldal',
@@ -339,7 +387,7 @@ const hu: Dictionary = {
     eyebrow: 'Rólam',
     metaTitle: 'Rólam',
     metaDescription:
-      'Ismerd meg Peter Gyarmatit, a játékfejlesztőt és tartalomkészítőt, aki videókban, írásokban és kísérleteken keresztül osztja meg a játékalkotás folyamatát.',
+      'Gyarmati Péter a főállása mellett játékokat készít, és videókon, cikkeken és projekteken keresztül osztja meg, min dolgozik és mit tanul.',
     skills: 'Amivel dolgozom',
     sayHello: 'Köszönj be',
     cv: 'Önéletrajz letöltése (PDF)',
@@ -362,6 +410,32 @@ const hu: Dictionary = {
     post: 'Bejegyzés',
     project: 'Projekt',
   },
+  unsubscribe: {
+    eyebrow: 'Hírlevél',
+    metaTitle: 'Leiratkozás',
+    title: 'Leiratkozás az új bejegyzésekről szóló levelekről',
+    body: 'A gombra kattintva nem kapsz több e-mailt a mrgyarmati.com új bejegyzéseiről.',
+    confirm: 'Leiratkozom',
+    done: 'Kész. Leiratkoztál, több értesítőt nem küldök erre a címre.',
+    invalid:
+      'Ez a leiratkozási link nem érvényes. Ha továbbra is kapsz leveleket, írj a(z) {email} címre, és törlöm a címedet.',
+  },
+  legal: {
+    eyebrow: 'Jogi információk',
+    updated: 'Utoljára frissítve',
+    related: 'További jogi oldalak',
+    short: {
+      privacy: 'Adatkezelési tájékoztató',
+      cookies: 'Süti-tájékoztató',
+      terms: 'Felhasználási feltételek',
+    },
+    descriptions: {
+      privacy: 'Hogyan kezeli a mrgyarmati.com a személyes adatokat, és milyen jogaid vannak.',
+      cookies:
+        'Sütik, hasonló technológiák és külső tartalmak, például YouTube-videók a mrgyarmati.com oldalon.',
+      terms: 'A mrgyarmati.com és tartalmainak felhasználási feltételei.',
+    },
+  },
   notFound: {
     title: 'Ez az oldal kiesett a pályáról',
     body: 'A link hibás, vagy az oldal elköltözött. A blog és a projektek polca ott van, ahol hagytad.',
@@ -383,22 +457,33 @@ const hu: Dictionary = {
     after: 'Utána',
     reveal: (a, b) => `Összehasonlítás: ${a} és ${b}`,
     video: 'YouTube-videó',
+    play: (title) => `Videó lejátszása: ${title}`,
+    videoNotice:
+      'A videó csak a lejátszásra kattintva töltődik be a YouTube-ról (youtube-nocookie.com). Ekkor a YouTube adatokat kezelhet a látogatásodról.',
+    loadEmbed: (title) => `Betöltés: ${title}`,
+    embedNotice: (host) =>
+      `Ez a tartalom csak a betöltésre kattintva érkezik a(z) ${host} oldalról. Ekkor a(z) ${host} adatokat kezelhet a látogatásodról.`,
+    moreInfo: 'Süti- és külső tartalmakra vonatkozó tájékoztató',
     callout: { note: 'Megjegyzés', tip: 'Tipp', warning: 'Figyelem', version: 'Motorverzió' },
   },
   ads: { label: 'Hirdetés' },
   consent: {
-    region: 'Sütik engedélyezése',
-    title: 'Sütik',
-    body: (products, purposes) =>
-      `Az engedélyeddel az oldal Google ${products} sütiket használ a következőkre: ${purposes}. Semmi sem töltődik be, amíg el nem fogadod, és a láblécben bármikor meggondolhatod magad.`,
-    purposes: {
-      analytics: 'látogatások számlálása',
-      ads: 'hirdetések mérése',
-      adsense: 'hirdetések megjelenítése',
-    },
-    and: 'és',
-    decline: 'Elutasítom',
-    accept: 'Elfogadom',
+    title: 'Fontos számomra az adatvédelem',
+    body: 'Az oldal működéséhez szükséges technológiákat használok. Ha engedélyezed, a Google Analytics segítségével azt is megnézem, hogyan használják az olvasók az oldalt, hogy jobbá tehessem a tartalmat. A döntésedet később bármikor módosíthatod.',
+    policy: 'Süti- és külső tartalmakra vonatkozó tájékoztató',
+    accept: 'Analitika engedélyezése',
+    reject: 'Nem kérem',
+    preferences: 'Beállítások',
+    prefsTitle: 'Süti beállítások',
+    necessary: 'Szükséges',
+    alwaysOn: 'mindig aktív',
+    necessaryBody:
+      'Ezek a technológiák az oldal működéséhez és az adatvédelmi beállításaid megjegyzéséhez szükségesek.',
+    analytics: 'Analitika',
+    analyticsBody:
+      'Lehetővé teszi, hogy a Google Analytics információkat gyűjtsön arról, hogyan használják a látogatók az oldalt. Ezek az adatok segítenek megérteni, mely tartalmak hasznosak, és hogyan fejleszthetem a weboldalt.',
+    save: 'Beállítások mentése',
+    close: 'Bezárás',
   },
   rss: { language: 'hu' },
 }

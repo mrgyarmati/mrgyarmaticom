@@ -54,7 +54,10 @@ export function PostCard({
       <div className="flex flex-1 flex-col gap-2.5 px-[18px] pt-[18px] pb-5">
         <p className="meta">{postMeta(locale, post)}</p>
         <h3 className="h-card">
-          <Link href={localePath(locale, `/blog/${post.slug}`)} className="after:absolute after:inset-0">
+          <Link
+            href={localePath(locale, `/blog/${post.slug}`)}
+            className="after:absolute after:inset-0"
+          >
             {post.title}
           </Link>
         </h3>
@@ -104,7 +107,10 @@ export function FeaturedPostCard({ post, locale }: { post: PostSummary; locale: 
           )}
         </div>
         <h2 className="h-section">
-          <Link href={localePath(locale, `/blog/${post.slug}`)} className="after:absolute after:inset-0">
+          <Link
+            href={localePath(locale, `/blog/${post.slug}`)}
+            className="after:absolute after:inset-0"
+          >
             {post.title}
           </Link>
         </h2>

@@ -5,8 +5,10 @@ import { getPayload } from 'payload'
 
 import { toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
+import { privacyEmail } from '@/legal'
 import { allow, clientIp, hashIp } from '@/lib/rate-limit'
 import { passesTurnstile } from '@/lib/turnstile'
+import { unsubscribeByToken } from '@/lib/unsubscribe'
 
 /** `at` changes on every failure so the form can request a fresh human-check token. */
 export type FormState = { status: 'idle' | 'ok' | 'error'; message: string; at?: number }
@@ -33,16 +35,35 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
   if (!emailPattern.test(email) || email.length > 254) {
     return fail(dict.newsletter.badEmail)
   }
+  // Marketing email needs its own, actively ticked consent; an address alone is not consent.
+  if (formData.get('consent') !== 'yes') return fail(dict.newsletter.needConsent)
+
+  const consent = {
+    consentedAt: new Date().toISOString(),
+    consentLocale: toLocale(formData.get('locale')),
+    consentText: dict.newsletter.consent,
+  }
 
   try {
     const payload = await getPayload({ config })
-    const existing = await payload.count({
+    const { docs } = await payload.find({
       collection: 'subscribers',
       where: { email: { equals: email } },
+      limit: 1,
+      depth: 0,
+      select: { email: true },
     })
     // Same answer whether or not the address was already there, so the form can't be used to probe the list.
-    if (existing.totalDocs === 0) {
-      await payload.create({ collection: 'subscribers', data: { email } })
+    // A repeat sign-up refreshes the consent record.
+    if (docs.length === 0) {
+      await payload.create({ collection: 'subscribers', data: { email, ...consent } })
+    } else {
+      // Signing up again after unsubscribing is a fresh opt-in.
+      await payload.update({
+        collection: 'subscribers',
+        id: docs[0].id,
+        data: { ...consent, unsubscribedAt: null },
+      })
     }
     return { status: 'ok', message: dict.newsletter.ok }
   } catch {
@@ -122,6 +143,21 @@ export async function submitComment(_prev: FormState, formData: FormData): Promi
       data: { post: postId, name, body, status: 'pending', visitor },
     })
     return held
+  } catch {
+    return fail(dict.forms.serverError)
+  }
+}
+
+// ---- Unsubscribe ------------------------------------------------------------------
+
+export async function unsubscribe(_prev: FormState, formData: FormData): Promise<FormState> {
+  const dict = dictionaryFor(formData)
+  if (!(await allow('unsubscribe', 10, 10 * 60_000))) return fail(dict.forms.tooMany)
+  try {
+    const ok = await unsubscribeByToken(formData.get('token'))
+    return ok
+      ? { status: 'ok', message: dict.unsubscribe.done }
+      : fail(dict.unsubscribe.invalid.replace('{email}', privacyEmail))
   } catch {
     return fail(dict.forms.serverError)
   }

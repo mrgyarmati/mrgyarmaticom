@@ -14,7 +14,9 @@ function sameSecret(given: string | null, expected: string | undefined): boolean
 
 /** Only same-site paths: never redirect to another origin. */
 function isSafePath(path: string): boolean {
-  return path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') && !/[\r\n]/.test(path)
+  return (
+    path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') && !/[\r\n]/.test(path)
+  )
 }
 
 /**

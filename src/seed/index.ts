@@ -496,6 +496,7 @@ async function seed() {
     context,
     locale: 'hu',
     data: {
+      authorName: 'Gyarmati Péter',
       about: {
         skills: [
           { group: 'Motorok', items: ['Unreal Engine', 'Godot', 'Unity'] },

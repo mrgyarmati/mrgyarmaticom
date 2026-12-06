@@ -2,7 +2,7 @@ import Script from 'next/script'
 
 import { analytics, consentMode } from '@/lib/analytics'
 
-import { ConsentBanner, GoogleCmpGate } from './ConsentBanner'
+import { ConsentManager, GoogleCmpGate } from './ConsentBanner'
 
 /** Renders nothing unless an analytics or advertising provider is configured in the environment. */
 export function Analytics() {
@@ -23,7 +23,7 @@ export function Analytics() {
           strategy="afterInteractive"
         />
       )}
-      {consentMode === 'banner' && <ConsentBanner />}
+      {consentMode === 'banner' && <ConsentManager />}
       {consentMode === 'google' && <GoogleCmpGate />}
     </>
   )

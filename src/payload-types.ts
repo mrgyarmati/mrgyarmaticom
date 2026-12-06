@@ -76,6 +76,7 @@ export interface Config {
     media: Media;
     users: User;
     subscribers: Subscriber;
+    'newsletter-sends': NewsletterSend;
     search: Search;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -101,6 +102,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    'newsletter-sends': NewsletterSendsSelect<false> | NewsletterSendsSelect<true>;
     search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -206,6 +208,10 @@ export interface Post {
    * Show the comment form and approved comments.
    */
   allowComments?: boolean | null;
+  /**
+   * Sends one email, in each subscriber’s language, the first time this post is published. Never sent twice; see Admin → Newsletter sends.
+   */
+  emailSubscribers?: boolean | null;
   /**
    * Display date. Set automatically on first publish.
    */
@@ -449,6 +455,25 @@ export interface Comment {
 export interface Subscriber {
   id: number;
   email: string;
+  consentedAt?: string | null;
+  consentLocale?: string | null;
+  consentText?: string | null;
+  unsubscribedAt?: string | null;
+  unsubscribeToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-sends".
+ */
+export interface NewsletterSend {
+  id: number;
+  post?: (number | null) | Post;
+  status: 'sending' | 'sent' | 'partial' | 'failed';
+  recipients?: number | null;
+  failed?: number | null;
+  error?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -630,6 +655,10 @@ export interface PayloadLockedDocument {
         value: number | Subscriber;
       } | null)
     | ({
+        relationTo: 'newsletter-sends';
+        value: number | NewsletterSend;
+      } | null)
+    | ({
         relationTo: 'search';
         value: number | Search;
       } | null);
@@ -699,6 +728,7 @@ export interface PostsSelect<T extends boolean = true> {
   tags?: T;
   author?: T;
   allowComments?: T;
+  emailSubscribers?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -880,6 +910,24 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
+  consentedAt?: T;
+  consentLocale?: T;
+  consentText?: T;
+  unsubscribedAt?: T;
+  unsubscribeToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-sends_select".
+ */
+export interface NewsletterSendsSelect<T extends boolean = true> {
+  post?: T;
+  status?: T;
+  recipients?: T;
+  failed?: T;
+  error?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1241,6 +1289,10 @@ export interface GalleryBlock {
 export interface VideoBlock {
   source: 'youtube' | 'file';
   youtubeUrl?: string | null;
+  /**
+   * Shown before the video is loaded. Optional; without it a plain panel is shown.
+   */
+  poster?: (number | null) | Media;
   file?: (number | null) | Media;
   caption?: string | null;
   id?: string | null;

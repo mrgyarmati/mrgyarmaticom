@@ -4,8 +4,10 @@
  * third-party code at all.
  *
  * - Umami / Plausible are cookieless, so they load without a consent prompt.
- * - Google Analytics, Google Ads and AdSense set cookies, so they only load after consent
- *   (required in the UK and EU). See `consentMode` below for who asks.
+ * - Google Analytics sets cookies, so it only loads after an Analytics opt-in in this site's
+ *   own consent banner (Basic Consent Mode). See `consentMode` below.
+ * - Google Ads and AdSense are not deployed. They only ever load in 'google' mode, behind
+ *   Google's certified consent message; this site's banner has no advertising category.
  */
 const env = {
   umamiScript: process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
@@ -50,28 +52,26 @@ export const analytics = {
   adsenseClient: matching(env.adsenseClient, /^ca-pub-[0-9]{10,20}$/) ?? null,
 }
 
-export const googleTagIds = [analytics.gaId, analytics.adsId].filter((id): id is string => Boolean(id))
-const usesGoogle = googleTagIds.length > 0 || Boolean(analytics.adsenseClient)
-
+export const googleTagIds = [analytics.gaId, analytics.adsId].filter((id): id is string =>
+  Boolean(id),
+)
 /**
  * Who asks the visitor for consent before anything from Google loads:
- * - 'none'   — no Google product is configured.
- * - 'banner' — this site's own Accept / Decline banner.
+ * - 'none'   — Google Analytics is not configured (and no certified message is in use).
+ * - 'banner' — this site's own banner: Necessary (always on) and Analytics (GA4, off until
+ *              the visitor opts in). Ads / AdSense never load in this mode.
  * - 'google' — Google's certified consent message (AdSense → Privacy & messaging), switched on
  *              with NEXT_PUBLIC_GOOGLE_CMP=1. Google requires a certified message to serve
  *              personalised ads to UK/EEA/Swiss visitors; our own banner is not one.
  */
-export const consentMode: 'none' | 'banner' | 'google' = !usesGoogle
-  ? 'none'
-  : analytics.adsenseClient && /^(1|true)$/i.test(env.googleCmp ?? '')
+export const consentMode: 'none' | 'banner' | 'google' =
+  analytics.adsenseClient && /^(1|true)$/i.test(env.googleCmp ?? '')
     ? 'google'
-    : 'banner'
+    : analytics.gaId
+      ? 'banner'
+      : 'none'
 
 export const needsConsent = consentMode === 'banner'
-
-export const CONSENT_KEY = 'cookie-consent'
-export const CONSENT_EVENT = 'cookie-consent-change'
-export type Consent = 'granted' | 'denied'
 
 /** An AdSense ad unit id is a plain number. */
 export const isAdSlot = (value: unknown): value is string =>

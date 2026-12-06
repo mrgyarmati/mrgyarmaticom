@@ -4,6 +4,7 @@ import { authenticated, authenticatedOrPublished } from '@/access'
 import { articleEditor } from '@/fields/editor'
 import { seoField } from '@/fields/seo'
 import { slugField } from '@/fields/slug'
+import { emailSubscribersOnPublish } from '@/hooks/newsletter'
 import { revalidateOnDelete, revalidatePublished } from '@/hooks/revalidate'
 import { localePath, toLocale } from '@/i18n/config'
 import { previewUrl } from '@/lib/preview'
@@ -15,7 +16,8 @@ export const Posts: CollectionConfig = {
     group: 'Content',
     defaultColumns: ['title', 'category', '_status', 'publishedAt'],
     livePreview: {
-      url: ({ data, locale }) => previewUrl(localePath(toLocale(locale?.code), `/blog/${data?.slug}`)),
+      url: ({ data, locale }) =>
+        previewUrl(localePath(toLocale(locale?.code), `/blog/${data?.slug}`)),
     },
     preview: (data, { locale }) => previewUrl(localePath(toLocale(locale), `/blog/${data?.slug}`)),
   },
@@ -43,7 +45,7 @@ export const Posts: CollectionConfig = {
         return data
       },
     ],
-    afterChange: [revalidatePublished],
+    afterChange: [revalidatePublished, emailSubscribersOnPublish],
     afterDelete: [revalidateOnDelete],
   },
   fields: [
@@ -60,7 +62,10 @@ export const Posts: CollectionConfig = {
               required: true,
               localized: true,
               maxLength: 300,
-              admin: { description: 'One or two sentences. Shown on cards, in RSS and as the meta description.' },
+              admin: {
+                description:
+                  'One or two sentences. Shown on cards, in RSS and as the meta description.',
+              },
             },
             { name: 'coverImage', type: 'upload', relationTo: 'media' },
             {
@@ -78,7 +83,12 @@ export const Posts: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'series', type: 'relationship', relationTo: 'series', admin: { width: '50%' } },
+                {
+                  name: 'series',
+                  type: 'relationship',
+                  relationTo: 'series',
+                  admin: { width: '50%' },
+                },
                 {
                   name: 'seriesPart',
                   label: 'Part number',
@@ -127,6 +137,17 @@ export const Posts: CollectionConfig = {
       type: 'checkbox',
       defaultValue: true,
       admin: { position: 'sidebar', description: 'Show the comment form and approved comments.' },
+    },
+    {
+      name: 'emailSubscribers',
+      label: 'Email subscribers when published',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Sends one email, in each subscriber’s language, the first time this post is published. Never sent twice; see Admin → Newsletter sends.',
+      },
     },
     {
       name: 'publishedAt',
