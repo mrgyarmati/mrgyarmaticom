@@ -29,7 +29,7 @@ export default async function HomePage({ params }: Props) {
     getSiteSettings(locale),
     getPosts(locale, { limit: 3 }),
     getCategories(locale),
-    getTags(),
+    getTags(locale),
   ])
   const home = settings.home ?? {}
   const featured = populated(home.featuredProject)

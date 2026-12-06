@@ -1,17 +1,21 @@
 import type { Metadata } from 'next'
 
-import { notFound } from 'next/navigation'
-
 import { BlogIndex } from '@/components/BlogIndex'
 import { toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
-import { getAllSlugs, getCategoryBySlug, getPosts } from '@/lib/queries'
+import {
+  localizedPaths,
+  redirectOrNotFound,
+  slugParams,
+  getCategoryBySlug,
+  getPosts,
+} from '@/lib/queries'
 import { pageMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
-export async function generateStaticParams() {
-  return (await getAllSlugs('categories')).map(({ slug }) => ({ slug }))
+export async function generateStaticParams({ params }: { params: { locale: string } }) {
+  return slugParams('categories', params.locale)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -24,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: category.name,
     description:
       category.description ?? getDictionary(locale).blog.categoryDescription(category.name),
-    path: `/blog/category/${slug}`,
+    path: await localizedPaths('categories', category, '/blog/category'),
   })
 }
 
@@ -32,7 +36,7 @@ export default async function CategoryPage({ params }: Props) {
   const { locale: raw, slug } = await params
   const locale = toLocale(raw)
   const category = await getCategoryBySlug(locale, slug)
-  if (!category) notFound()
+  if (!category) return redirectOrNotFound('categories', locale, slug, '/blog/category')
 
   const posts = await getPosts(locale, { limit: 60, where: { category: { equals: category.id } } })
 

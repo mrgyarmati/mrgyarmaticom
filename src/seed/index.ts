@@ -174,7 +174,7 @@ async function seed() {
       'Megjelenések, frissítések és bejelentések.',
     ],
   ]) {
-    // The slug comes from the English name, so URLs are the same in both languages.
+    // Each language gets its slug from its own name (the update below fills the Hungarian one).
     const created = await payload.create({
       collection: 'categories',
       locale: 'en',

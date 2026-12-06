@@ -2,13 +2,15 @@ import type { Where } from 'payload'
 
 import config from '@payload-config'
 import { draftMode } from 'next/headers'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import type { Category, Post, Project, Series, Tag } from '@/payload-types'
 
-import { type Locale, locales } from '@/i18n/config'
+import { type Locale, localePath, locales, toLocale } from '@/i18n/config'
 import { siteDefaults } from '@/i18n/site-defaults'
+import { type PagePath, slugPaths } from '@/lib/seo'
 
 export const POSTS_PER_PAGE = 9
 
@@ -24,6 +26,108 @@ async function isDraft(): Promise<boolean> {
 }
 
 const published: Where = { _status: { equals: 'published' } }
+
+/** Collections whose slug is per language. */
+export type SlugCollection = 'posts' | 'projects' | 'categories' | 'tags' | 'series'
+export type Slugs = Record<Locale, string>
+const draftable = (collection: SlugCollection) =>
+  collection === 'posts' || collection === 'projects'
+
+/**
+ * Each language's own slug, from a `locale: 'all'` read. A language without its own slug (not
+ * translated yet) uses the default language's, else any: that URL still works (see `bySlug`).
+ */
+function fillSlugs(raw: unknown): Slugs | null {
+  const own = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<Locale, string | null>>
+  const any = own[locales[0]] || locales.map((l) => own[l]).find(Boolean)
+  if (!any) return null
+  return Object.fromEntries(locales.map((l) => [l, own[l] || any])) as Slugs
+}
+
+/** Every language's slug for one document (for hreflang links and the language switch). */
+export async function getSlugs(collection: SlugCollection, id: number): Promise<Slugs | null> {
+  const payload = await client()
+  const doc = await payload
+    .findByID({
+      collection,
+      id,
+      locale: 'all',
+      depth: 0,
+      draft: draftable(collection) ? await isDraft() : undefined,
+      select: { slug: true },
+    })
+    .catch(() => null)
+  return fillSlugs((doc as { slug?: unknown } | null)?.slug)
+}
+
+/**
+ * A slug that belongs to another language: an old link (slugs used to be shared) or the
+ * language switch before it knew the translated slug. Returns the document and its slug in
+ * `locale` (null when it has none of its own yet).
+ */
+async function otherLanguageMatch(
+  collection: SlugCollection,
+  locale: Locale,
+  slug: string,
+): Promise<{ id: number; own: string | null } | null> {
+  const payload = await client()
+  const draft = draftable(collection) && (await isDraft())
+  for (const other of locales.filter((l) => l !== locale)) {
+    const { docs } = await payload.find({
+      collection,
+      locale: other,
+      limit: 1,
+      depth: 0,
+      draft,
+      where:
+        draftable(collection) && !draft
+          ? { and: [published, { slug: { equals: slug } }] }
+          : { slug: { equals: slug } },
+      select: { slug: true },
+    })
+    if (!docs[0]) continue
+    const doc = await payload.findByID({
+      collection,
+      id: docs[0].id,
+      locale: 'all',
+      depth: 0,
+      draft,
+      select: { slug: true },
+    })
+    const own = ((doc as { slug?: unknown }).slug ?? {}) as Partial<Record<Locale, string | null>>
+    return { id: docs[0].id, own: own[locale] || null }
+  }
+  return null
+}
+
+/**
+ * Finds a document by its slug in `locale`; if it has no slug of its own in that language yet,
+ * the other language's slug finds it too. `query` runs the collection's own find.
+ */
+async function bySlug<T>(
+  collection: SlugCollection,
+  locale: Locale,
+  slug: string,
+  query: (where: Where) => Promise<T | undefined>,
+): Promise<T | null> {
+  const found = await query({ slug: { equals: slug } })
+  if (found) return found
+  const match = await otherLanguageMatch(collection, locale, slug)
+  if (!match || match.own) return null
+  return (await query({ id: { equals: match.id } })) ?? null
+}
+
+/**
+ * When a page is not found: if the slug is another language's, the slug to redirect to.
+ */
+export async function translatedSlug(
+  collection: SlugCollection,
+  locale: Locale,
+  slug: string,
+): Promise<string | null> {
+  const match = await otherLanguageMatch(collection, locale, slug)
+  return match?.own && match.own !== slug ? match.own : null
+}
 
 // Every read names the language it wants. Payload falls back to the other language
 // for any field that has not been translated yet (see `localization` in payload.config.ts).
@@ -93,32 +197,37 @@ export async function getPosts(
 export const getPostBySlug = cache(async (locale: Locale, slug: string): Promise<Post | null> => {
   const payload = await client()
   const draft = await isDraft()
-  const { docs } = await payload.find({
-    collection: 'posts',
-    locale,
-    depth: 2,
-    limit: 1,
-    draft,
-    where: draft ? { slug: { equals: slug } } : { and: [published, { slug: { equals: slug } }] },
+  return bySlug('posts', locale, slug, async (where) => {
+    const { docs } = await payload.find({
+      collection: 'posts',
+      locale,
+      depth: 2,
+      limit: 1,
+      draft,
+      where: draft ? where : { and: [published, where] },
+    })
+    return docs[0]
   })
-  return docs[0] ?? null
 })
 
-/** Slugs are shared by both languages, so this needs no locale. */
+/** Every published document's slug in each language, for static params and the sitemap. */
 export async function getAllSlugs(
-  collection: 'posts' | 'projects' | 'categories' | 'tags' | 'series',
-) {
+  collection: SlugCollection,
+): Promise<{ slugs: Slugs; updatedAt: string }[]> {
   const payload = await client()
-  const hasDrafts = collection === 'posts' || collection === 'projects'
   const { docs } = await payload.find({
     collection,
+    locale: 'all',
     depth: 0,
     limit: 1000,
     pagination: false,
-    where: hasDrafts ? published : undefined,
+    where: draftable(collection) ? published : undefined,
     select: { slug: true, updatedAt: true },
   })
-  return docs as { slug: string; updatedAt: string }[]
+  return docs.flatMap((doc) => {
+    const slugs = fillSlugs((doc as { slug?: unknown }).slug)
+    return slugs ? [{ slugs, updatedAt: doc.updatedAt }] : []
+  })
 }
 
 const idOf = (value: number | { id: number } | null | undefined) =>
@@ -158,10 +267,10 @@ export async function getCategories(locale: Locale): Promise<Category[]> {
 }
 
 /** Tags with at least one published post (empty ones stay hidden until used). */
-export async function getTags(): Promise<Tag[]> {
+export async function getTags(locale: Locale): Promise<Tag[]> {
   const payload = await client()
   const [{ docs }, used] = await Promise.all([
-    payload.find({ collection: 'tags', limit: 200, sort: 'name', depth: 0 }),
+    payload.find({ collection: 'tags', locale, limit: 200, sort: 'name', depth: 0 }),
     getUsedTaxonomy(),
   ])
   return docs.filter((tag) => used.tags.has(tag.id))
@@ -169,38 +278,39 @@ export async function getTags(): Promise<Tag[]> {
 
 export async function getCategoryBySlug(locale: Locale, slug: string): Promise<Category | null> {
   const payload = await client()
-  const { docs } = await payload.find({
-    collection: 'categories',
-    locale,
-    limit: 1,
-    depth: 0,
-    where: { slug: { equals: slug } },
+  return bySlug('categories', locale, slug, async (where) => {
+    const { docs } = await payload.find({
+      collection: 'categories',
+      locale,
+      limit: 1,
+      depth: 0,
+      where,
+    })
+    return docs[0]
   })
-  return docs[0] ?? null
 }
 
-export async function getTagBySlug(slug: string): Promise<Tag | null> {
+export async function getTagBySlug(locale: Locale, slug: string): Promise<Tag | null> {
   const payload = await client()
-  const { docs } = await payload.find({
-    collection: 'tags',
-    limit: 1,
-    depth: 0,
-    where: { slug: { equals: slug } },
+  return bySlug('tags', locale, slug, async (where) => {
+    const { docs } = await payload.find({ collection: 'tags', locale, limit: 1, depth: 0, where })
+    return docs[0]
   })
-  return docs[0] ?? null
 }
 
 export async function getSeriesBySlug(locale: Locale, slug: string): Promise<Series | null> {
   const payload = await client()
-  const { docs } = await payload.find({
-    collection: 'series',
-    locale,
-    limit: 1,
-    depth: 1,
-    joins: false,
-    where: { slug: { equals: slug } },
+  return bySlug('series', locale, slug, async (where) => {
+    const { docs } = await payload.find({
+      collection: 'series',
+      locale,
+      limit: 1,
+      depth: 1,
+      joins: false,
+      where,
+    })
+    return docs[0]
   })
-  return docs[0] ?? null
 }
 
 /** Published parts of a series, in reading order. */
@@ -236,16 +346,18 @@ export const getProjectBySlug = cache(
   async (locale: Locale, slug: string): Promise<Project | null> => {
     const payload = await client()
     const draft = await isDraft()
-    const { docs } = await payload.find({
-      collection: 'projects',
-      locale,
-      depth: 2,
-      limit: 1,
-      draft,
-      joins: false,
-      where: draft ? { slug: { equals: slug } } : { and: [published, { slug: { equals: slug } }] },
+    return bySlug('projects', locale, slug, async (where) => {
+      const { docs } = await payload.find({
+        collection: 'projects',
+        locale,
+        depth: 2,
+        limit: 1,
+        draft,
+        joins: false,
+        where: draft ? where : { and: [published, where] },
+      })
+      return docs[0]
     })
-    return docs[0] ?? null
   },
 )
 
@@ -348,4 +460,35 @@ export async function getRelatedPosts(locale: Locale, post: Post, limit = 3): Pr
     where: { id: { not_in: exclude } },
   })
   return [...same.docs, ...rest.docs] as Post[]
+}
+
+/** A document page's path in each language (for hreflang, canonical and the language switch). */
+export async function localizedPaths(
+  collection: SlugCollection,
+  doc: { id: number; slug: string },
+  prefix: string,
+): Promise<PagePath> {
+  const slugs = await getSlugs(collection, doc.id)
+  return slugs ? slugPaths(prefix, slugs) : `${prefix}/${doc.slug}`
+}
+
+/**
+ * For a slug with no page in this language: redirect when it is another language's slug of a
+ * translated page (old shared-slug links, the language switch without JavaScript), else 404.
+ */
+export async function redirectOrNotFound(
+  collection: SlugCollection,
+  locale: Locale,
+  slug: string,
+  prefix: string,
+): Promise<never> {
+  const target = await translatedSlug(collection, locale, slug)
+  if (target) permanentRedirect(localePath(locale, `${prefix}/${target}`))
+  notFound()
+}
+
+/** Static params for a `[slug]` page in one language (`params` come from the [locale] layout). */
+export async function slugParams(collection: SlugCollection, rawLocale: string) {
+  const locale = toLocale(rawLocale)
+  return (await getAllSlugs(collection)).map(({ slugs }) => ({ slug: slugs[locale] }))
 }
