@@ -55,3 +55,7 @@ node_modules/
 # Private deployment notes and filled-in env files (contain credentials)
 docs/Deploy.md
 *.vercel.env
+
+# Working documents stay local; only the brand guide is tracked.
+docs/*
+!docs/BRAND.md
