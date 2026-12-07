@@ -159,6 +159,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Keep resized images for 31 days (default 4 hours). An upload never changes in place: a new
+    // file gets a new name, so a long cache is safe, and visitors rarely wait for a fresh resize.
+    minimumCacheTTL: 2678400,
     localPatterns: [
       { pathname: '/api/media/file/**' },
       { pathname: '/mrgyarmati-mascot-transparent.png' },
