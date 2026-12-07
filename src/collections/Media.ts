@@ -51,6 +51,17 @@ export const Media: CollectionConfig = {
     ],
     focalPoint: true,
     adminThumbnail: 'thumbnail',
+    // Files are served through /api/media/file/… (no public R2 domain: the DNS is not on
+    // Cloudflare). Without this, every resize by next/image went back through the server, the
+    // database and R2 (about 1 s). Vercel's CDN keeps a file for 31 days, browsers for a day.
+    // A changed image gets a new file name, so a long cache is safe.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set(
+        'Cache-Control',
+        'public, max-age=86400, s-maxage=2678400, stale-while-revalidate=86400',
+      )
+      return headers
+    },
     imageSizes: [
       {
         name: 'thumbnail',
