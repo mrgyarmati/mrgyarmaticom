@@ -40,7 +40,9 @@ export function NewsletterForm() {
           placeholder="you@example.com"
           aria-describedby={state.status === 'error' ? 'newsletter-error' : undefined}
           aria-invalid={state.status === 'error'}
-          className="h-[52px] min-w-0 flex-1 rounded-xl bg-[#f1faee] px-[18px] font-sans text-sm text-[#031d2b] placeholder:text-[#5d7583] focus-visible:outline-[#031d2b]"
+          // Stacked on phones: no flex-1 there (Safari would shrink the field to nothing), and
+          // 16px text so iOS does not zoom in on focus.
+          className="h-[52px] min-w-0 rounded-xl bg-[#f1faee] px-[18px] font-sans text-base text-[#031d2b] sm:flex-1 sm:text-sm placeholder:text-[#5d7583] focus-visible:outline-[#031d2b]"
         />
         {/* Honeypot for bots; hidden from people and assistive tech. */}
         <input
