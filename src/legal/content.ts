@@ -22,7 +22,7 @@ export const legalDocs: Record<LegalSlug, Record<Locale, LegalDoc>> = {
   privacy: {
     hu: {
       title: 'Adatkezelési tájékoztató',
-      updated: '2026. december 6.',
+      updated: '2026. december 7.',
       body: `## 1. Ki kezeli az adataidat?
 
 A mrgyarmati.com weboldalt Gyarmati Péter üzemelteti magánszemélyként. A weboldalon keresztül kezelt személyes adatok adatkezelője Gyarmati Péter.
@@ -131,7 +131,7 @@ Ha a jövőben ilyen szolgáltatásokat vezetek be, előzetesen frissítem ezt a
 
 Az adatokat csak addig őrzöm meg, ameddig az adatkezelési cél teljesítéséhez vagy jogi kötelezettség teljesítéséhez szükséges.
 
-- **Hírlevél:** az e-mail-címet és az aktív feliratkozási adatokat addig őrzöm meg, amíg a feliratkozás aktív. Leiratkozás után a hírlevél-küldés leáll. A leiratkozás tényéhez szükséges minimális adatot addig őrizhetem meg, ameddig az a leiratkozás tiszteletben tartásához és a hozzájárulás kezelésének igazolásához szükséges.
+- **Hírlevél:** az e-mail-címet és az aktív feliratkozási adatokat addig őrzöm meg, amíg a feliratkozás aktív. Ha a feliratkozást 7 napon belül nem erősíted meg, az e-mail-címedet és a feliratkozás adatait automatikusan törlöm. Leiratkozás után a hírlevél-küldés leáll. A leiratkozás tényéhez szükséges minimális adatot addig őrizhetem meg, ameddig az a leiratkozás tiszteletben tartásához és a hozzájárulás kezelésének igazolásához szükséges.
 - **Resend kézbesítési adatok:** a Resend saját megőrzési szabályai érvényesek. A Resend jelenlegi dokumentációja a Free, Pro és Scale csomagoknál 30 napos e-mail- és naplómegőrzést jelez; az Enterprise csomagnál rugalmas megőrzési beállításokat említ.
 - **Hozzászólások:** a jóváhagyott hozzászólásokat addig őrzöm meg, amíg az adott bejegyzés elérhető, vagy amíg nem kéred a törlésüket. A jóvá nem hagyott és a kéretlenként (spam) megjelölt hozzászólásokat törlöm, amint a visszaélések kiszűréséhez már nincs rájuk szükség.
 - **Kapcsolati e-mailek:** az üzeneteket a megkeresés megválaszolásához és az esetleges későbbi kapcsolódó ügyek kezeléséhez szükséges ideig őrzöm meg, majd törlöm vagy anonimizálom, kivéve, ha jogi igény vagy kötelezettség miatt hosszabb megőrzés szükséges.
@@ -173,7 +173,7 @@ Weboldal: https://mrgyarmati.com`,
     },
     en: {
       title: 'Privacy Notice',
-      updated: '6 December 2026',
+      updated: '7 December 2026',
       body: `## 1. Who is responsible for your information?
 
 The website mrgyarmati.com is operated by Peter Gyarmati as an individual. Peter Gyarmati is the data controller for the personal information described in this notice.
@@ -282,7 +282,7 @@ If I introduce these services in the future, I will update this notice in advanc
 
 I keep personal information only for as long as it is needed for the relevant purpose or to meet a legal obligation.
 
-- **Newsletter:** I keep your email address and active subscription information while your subscription remains active. After you unsubscribe, newsletter sending stops. I may retain the minimum information needed to honour the unsubscribe request and demonstrate how consent was managed for as long as that remains necessary.
+- **Newsletter:** I keep your email address and active subscription information while your subscription remains active. If you do not confirm your sign-up within 7 days, your email address and sign-up details are deleted automatically. After you unsubscribe, newsletter sending stops. I may retain the minimum information needed to honour the unsubscribe request and demonstrate how consent was managed for as long as that remains necessary.
 - **Resend delivery data:** Resend's own retention rules apply. Its current documentation states that email and log data are retained for 30 days on Free, Pro and Scale plans, while Enterprise plans have flexible retention.
 - **Comments:** I keep approved comments while the post is available, or until you ask me to delete them. Comments that are not approved, or are marked as spam, are deleted once they are no longer needed to filter out abuse.
 - **Contact emails:** I keep messages for as long as needed to respond and deal with any related follow-up, then delete or anonymise them unless a legal obligation or claim requires longer retention.

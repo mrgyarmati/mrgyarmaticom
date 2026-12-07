@@ -178,7 +178,7 @@ const en = {
     eyebrow: 'Newsletter',
     metaTitle: 'Confirm subscription',
     title: 'Confirm your subscription',
-    body: 'Press the button to confirm that you want an email when a new post is published on mrgyarmati.com.',
+    body: 'Press the button to confirm that you want an email when a new post is published.',
     confirm: 'Confirm subscription',
     done: "Thanks, you're subscribed. A welcome email is on its way.",
     invalid:
@@ -189,7 +189,7 @@ const en = {
     eyebrow: 'Newsletter',
     metaTitle: 'Unsubscribe',
     title: 'Unsubscribe from new-post emails',
-    body: 'Press the button and you will not get any more emails about new posts on mrgyarmati.com.',
+    body: 'Press the button and you will not get any more emails about new posts.',
     confirm: 'Unsubscribe',
     done: 'Done. You are unsubscribed and will not get any more new-post emails.',
     invalid:
@@ -436,7 +436,7 @@ const hu: Dictionary = {
     eyebrow: 'Hírlevél',
     metaTitle: 'Feliratkozás megerősítése',
     title: 'Erősítsd meg a feliratkozást',
-    body: 'A gombra kattintva megerősíted, hogy e-mailt szeretnél kapni, amikor új bejegyzés jelenik meg a mrgyarmati.com oldalon.',
+    body: 'A gombra kattintva megerősíted, hogy e-mailt szeretnél kapni, amikor új bejegyzés jelenik meg.',
     confirm: 'Megerősítem',
     done: 'Köszönöm, feliratkoztál. Hamarosan érkezik egy üdvözlő levél.',
     invalid:
@@ -447,7 +447,7 @@ const hu: Dictionary = {
     eyebrow: 'Hírlevél',
     metaTitle: 'Leiratkozás',
     title: 'Leiratkozás az új bejegyzésekről szóló levelekről',
-    body: 'A gombra kattintva nem kapsz több e-mailt a mrgyarmati.com új bejegyzéseiről.',
+    body: 'A gombra kattintva nem kapsz több e-mailt az új bejegyzésekről.',
     confirm: 'Leiratkozom',
     done: 'Kész. Leiratkoztál, több értesítőt nem küldök erre a címre.',
     invalid:

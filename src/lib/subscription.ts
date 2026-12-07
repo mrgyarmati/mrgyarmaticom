@@ -85,3 +85,23 @@ export async function confirmByToken(token: unknown): Promise<ConfirmResult> {
   }
   return 'confirmed'
 }
+
+/**
+ * Storage limitation: a sign-up that was never confirmed is deleted once its link has expired
+ * (privacy notice, section 9). Anyone who confirmed at some point is kept, even after
+ * unsubscribing: that record is how a later sign-up knows not to re-subscribe them. Rows from
+ * before double opt-in (no confirmation ever sent) are left alone. Returns how many went.
+ */
+export async function deleteExpiredSignups(): Promise<number> {
+  const payload = await getPayload({ config })
+  const cutoff = new Date(Date.now() - CONFIRM_TTL_DAYS * 86_400_000).toISOString()
+  const { docs } = await payload.delete({
+    collection: 'subscribers',
+    where: {
+      and: [{ confirmedAt: { exists: false } }, { confirmSentAt: { less_than: cutoff } }],
+    },
+    overrideAccess: true,
+    depth: 0,
+  })
+  return docs.length
+}
