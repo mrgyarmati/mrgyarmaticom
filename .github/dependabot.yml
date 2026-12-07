@@ -1,11 +1,17 @@
 version: 2
 updates:
+  # Monthly is enough for a personal site. Security updates don't wait for this schedule:
+  # Dependabot security alerts open their own PRs straight away.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     open-pull-requests-limit: 5
+    ignore:
+      # @types/node follows the Node version the site runs on (22+, CI and Vercel on 24),
+      # not the newest Node release. Move it by hand when the runtime moves.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # Payload packages must all be on the same version.
       payload:
@@ -15,9 +21,9 @@ updates:
       # react and react-dom must always be the same version.
       react:
         patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      # Every dev tool in one PR, major versions included: the CI checks catch breakage.
       dev-tooling:
         dependency-type: development
-        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
