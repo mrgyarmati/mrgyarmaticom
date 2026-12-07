@@ -237,6 +237,37 @@ export async function getAllSlugs(
   })
 }
 
+/** Where each collection's pages live, without the language prefix. */
+const slugPrefixes: Record<SlugCollection, string> = {
+  posts: '/blog',
+  projects: '/projects',
+  series: '/series',
+  categories: '/blog/category',
+  tags: '/blog/tag',
+}
+
+/**
+ * Pages whose slug differs between the languages, as per-language paths without the language
+ * prefix. The language switch links straight to the translated page with it (no redirect).
+ * Content changes revalidate the whole site, so the list stays current.
+ */
+export const getTranslatedPaths = cache(async (): Promise<Slugs[]> => {
+  const all = await Promise.all(
+    (Object.keys(slugPrefixes) as SlugCollection[]).map(async (collection) =>
+      (await getAllSlugs(collection)).map(({ slugs }) => ({ collection, slugs })),
+    ),
+  )
+  return all
+    .flat()
+    .filter(({ slugs }) => new Set(locales.map((l) => slugs[l])).size > 1)
+    .map(
+      ({ collection, slugs }) =>
+        Object.fromEntries(
+          locales.map((l) => [l, `${slugPrefixes[collection]}/${slugs[l]}`]),
+        ) as Slugs,
+    )
+})
+
 const idOf = (value: number | { id: number } | null | undefined) =>
   typeof value === 'object' ? value?.id : value
 

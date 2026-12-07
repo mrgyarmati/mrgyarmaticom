@@ -77,10 +77,13 @@ const en = {
     readPost: 'Read the article',
     part: (n: number) => `Part ${n}`,
     category: 'Category',
-    categoryDescription: (name: string) => `Every post filed under ${name}.`,
+    categoryDescription: (name: string) =>
+      `Every post filed under ${name} on Mr. Gyarmati's blog: articles, devlogs and notes from making games, newest first.`,
+    categoryMore: (name: string) => `All posts in ${name} on Mr. Gyarmati's blog, newest first.`,
     tag: 'Tag',
     tagTitle: (name: string) => `Posts tagged ${name}`,
-    tagDescription: (name: string) => `Every post tagged ${name}.`,
+    tagDescription: (name: string) =>
+      `Every post tagged ${name} on Mr. Gyarmati's blog: articles, devlogs and notes from making games, newest first.`,
   },
   post: {
     breadcrumb: 'Breadcrumb',
@@ -128,7 +131,8 @@ const en = {
     title: "What I'm working on.",
     intro:
       "Here you'll find the games, prototypes and smaller experiments I'm working on. Some may grow into full games, while others remain an explored idea or a useful learning experience. I learn something from each of them.",
-    metaDescription: 'Games, prototypes and smaller experiments by Peter Gyarmati.',
+    metaDescription:
+      'Games, prototypes and smaller experiments by Peter Gyarmati, with the devlogs behind them and what each project taught me along the way.',
     empty: 'A few things are taking shape.',
     devlogCount: (n: number) => `${n} ${n === 1 ? 'development note' : 'development notes'}`,
     projectPage: 'Project page',
@@ -197,10 +201,12 @@ const en = {
     related: 'Other legal pages',
     short: { privacy: 'Privacy Notice', cookies: 'Cookie Policy', terms: 'Terms of Use' },
     descriptions: {
-      privacy: 'How mrgyarmati.com handles personal information, and your rights.',
+      privacy:
+        'How mrgyarmati.com handles personal information: what the newsletter and comments store, which providers are involved, how long data is kept, and your rights.',
       cookies:
-        'Cookies, similar technologies and external content such as YouTube videos on mrgyarmati.com.',
-      terms: 'The terms for using mrgyarmati.com and its content.',
+        'Cookies, similar technologies and external content such as YouTube videos on mrgyarmati.com, and how you can manage your choices.',
+      terms:
+        'The terms for using mrgyarmati.com and its content: articles, videos, code samples and downloads, what you may reuse, and the limits of liability.',
     },
   },
   notFound: {
@@ -329,10 +335,14 @@ const hu: Dictionary = {
     readPost: 'Elolvasom',
     part: (n) => `${n}. rész`,
     category: 'Kategória',
-    categoryDescription: (name) => `Minden bejegyzés a(z) ${name} kategóriában.`,
+    categoryDescription: (name) =>
+      `Minden bejegyzés a(z) ${name} kategóriában Mr. Gyarmati blogján: cikkek, fejlesztési naplók és jegyzetek a játékkészítésről, a legújabbal kezdve.`,
+    categoryMore: (name) =>
+      `A(z) ${name} kategória összes bejegyzése Mr. Gyarmati blogján, a legújabbal kezdve.`,
     tag: 'Címke',
     tagTitle: (name) => `Bejegyzések ezzel a címkével: ${name}`,
-    tagDescription: (name) => `Minden bejegyzés a(z) ${name} címkével.`,
+    tagDescription: (name) =>
+      `Minden bejegyzés a(z) ${name} címkével Mr. Gyarmati blogján: cikkek, fejlesztési naplók és jegyzetek a játékkészítésről, a legújabbal kezdve.`,
   },
   post: {
     breadcrumb: 'Morzsamenü',
@@ -379,7 +389,8 @@ const hu: Dictionary = {
     title: 'Amiken dolgozom.',
     intro:
       'Itt találod azokat a játékokat, prototípusokat és kisebb kísérleteket, amelyeken dolgozom. Van, amelyikből teljes játék lesz, másokból csak egy kipróbált ötlet vagy egy hasznos tapasztalat. Mindegyikből tanulok valamit.',
-    metaDescription: 'Gyarmati Péter játékai, prototípusai és kisebb kísérletei.',
+    metaDescription:
+      'Gyarmati Péter játékai, prototípusai és kisebb kísérletei, a mögöttük álló fejlesztési naplókkal és azzal, amit az egyes projektekből tanultam.',
     empty: 'Néhány dolog már formálódik.',
     devlogCount: (n) => `${n} fejlesztési jegyzet`,
     projectPage: 'Projektoldal',
@@ -452,10 +463,12 @@ const hu: Dictionary = {
       terms: 'Felhasználási feltételek',
     },
     descriptions: {
-      privacy: 'Hogyan kezeli a mrgyarmati.com a személyes adatokat, és milyen jogaid vannak.',
+      privacy:
+        'Hogyan kezeli a mrgyarmati.com a személyes adatokat: mit tárol a hírlevél és a hozzászólások, kik vesznek részt az adatkezelésben, meddig őrzöm az adatokat, és milyen jogaid vannak.',
       cookies:
-        'Sütik, hasonló technológiák és külső tartalmak, például YouTube-videók a mrgyarmati.com oldalon.',
-      terms: 'A mrgyarmati.com és tartalmainak felhasználási feltételei.',
+        'Sütik, hasonló technológiák és külső tartalmak, például YouTube-videók a mrgyarmati.com oldalon, és hogyan kezelheted a beállításaidat.',
+      terms:
+        'A mrgyarmati.com és tartalmainak felhasználási feltételei: cikkek, videók, kódminták és letölthető anyagok, mit használhatsz fel újra, és a felelősség korlátai.',
     },
   },
   notFound: {

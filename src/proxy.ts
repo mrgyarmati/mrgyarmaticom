@@ -17,6 +17,12 @@ const PREFIXED_LOCALES = ['en']
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  // Generated social cards (opengraph-image.tsx) are linked with their internal path, which
+  // includes /hu. Serve them as is: crawlers fetch them straight, not through a redirect.
+  if (pathname.startsWith(`/${DEFAULT_LOCALE}/`) && pathname.includes('/opengraph-image')) {
+    return NextResponse.next()
+  }
+
   if (pathname === `/${DEFAULT_LOCALE}` || pathname.startsWith(`/${DEFAULT_LOCALE}/`)) {
     const url = request.nextUrl.clone()
     url.pathname = pathname.slice(DEFAULT_LOCALE.length + 1) || '/'

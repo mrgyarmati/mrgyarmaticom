@@ -65,6 +65,11 @@ export function pageMetadata({
   type?: 'website' | 'article'
   publishedTime?: string | null
 }): Metadata {
+  // Pages without an image of their own share the site's card (src/app/og/[file]/route.tsx).
+  // Articles have a generated one (opengraph-image.tsx next to the page), which an image set
+  // here would replace. Twitter and X read og:image when twitter:image is missing, so only an
+  // explicit image is repeated there.
+  const ogImage = image ?? (type === 'article' ? undefined : absoluteUrl(`/og/${locale}.png`))
   return {
     title,
     description: description ?? undefined,
@@ -76,7 +81,7 @@ export function pageMetadata({
       url: localePath(locale, pathIn(path, locale)),
       locale: ogLocale[locale],
       alternateLocale: locales.filter((l) => l !== locale).map((l) => ogLocale[l]),
-      ...(image ? { images: [{ url: image }] } : {}),
+      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
       ...(type === 'article' && publishedTime ? { publishedTime } : {}),
     },
     twitter: {
