@@ -4,6 +4,8 @@ import type { Media } from '@/payload-types'
 
 import { serverUrl } from '@/lib/preview'
 
+import { FillImage } from './FillImage'
+
 /** Payload returns absolute URLs for local uploads; next/image wants them root-relative. */
 export function mediaSrc(url: string): string {
   return url.startsWith(serverUrl) ? url.slice(serverUrl.length) : url
@@ -42,10 +44,9 @@ export function MediaImage({ media, fill, sizes, priority, className, alt }: Pro
 
   if (fill) {
     return (
-      <Image
+      <FillImage
         src={src}
         alt={altText}
-        fill
         sizes={sizes}
         priority={priority}
         className={className ?? 'object-cover'}
