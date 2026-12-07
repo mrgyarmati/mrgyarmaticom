@@ -34,7 +34,9 @@ const plausibleOrigin = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
 const adsenseEnabled = Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT)
 const googleEnabled =
   adsenseEnabled || Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID)
-const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? 'https://challenges.cloudflare.com' : null
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  ? 'https://challenges.cloudflare.com'
+  : null
 
 const google = googleEnabled
   ? {
@@ -114,16 +116,19 @@ const embedFrames = [
     .filter((s): s is string => Boolean(s)),
 ]
 
+// Ahrefs Web Analytics (script in the [locale] layout's <head>): loads and reports to this origin.
+const ahrefs = 'https://analytics.ahrefs.com'
+
 const list = (...parts: (string | null | false | undefined)[]) => parts.filter(Boolean).join(' ')
 
 const csp = [
   `default-src 'self'`,
-  `script-src ${list(`'self'`, `'unsafe-inline'`, isDev && `'unsafe-eval'`, umamiOrigin, plausibleOrigin, turnstile, ...google.script, ...adsense.script)}`,
+  `script-src ${list(`'self'`, `'unsafe-inline'`, isDev && `'unsafe-eval'`, umamiOrigin, plausibleOrigin, ahrefs, turnstile, ...google.script, ...adsense.script)}`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src ${list(`'self'`, 'data:', 'blob:', mediaOrigin, ...google.img, ...adsense.img)}`,
   `media-src ${list(`'self'`, mediaOrigin)}`,
   `font-src ${list(`'self'`, ...adsense.font)}`,
-  `connect-src ${list(`'self'`, umamiOrigin, plausibleOrigin, ...google.connect, ...adsense.connect)}`,
+  `connect-src ${list(`'self'`, umamiOrigin, plausibleOrigin, ahrefs, ...google.connect, ...adsense.connect)}`,
   `frame-src ${list(...embedFrames, turnstile, ...google.frame, ...adsense.frame)}`,
   `object-src 'none'`,
   `base-uri 'self'`,
