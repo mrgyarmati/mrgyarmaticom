@@ -87,6 +87,12 @@ export default async function RootLayout({ children, params }: Props) {
     >
       <head>
         <InlineScript html={themeScript} />
+        {/* Ahrefs Web Analytics: cookieless, so no consent needed. Its origin is in the CSP (next.config.ts). */}
+        <script
+          src="https://analytics.ahrefs.com/analytics.js"
+          data-key="5El42RrjfNAR1kdcZhPJ8g"
+          async
+        />
       </head>
       <body className="flex min-h-dvh flex-col">
         <a

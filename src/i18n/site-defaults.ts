@@ -11,6 +11,8 @@ import type { Locale } from './config'
 export const siteDefaults: Record<
   Locale,
   {
+    /** Name order differs: Hungarian puts the family name first. */
+    authorName: string
     tagline: string
     /** Default meta description for search engines and link previews. */
     description: string
@@ -23,6 +25,7 @@ export const siteDefaults: Record<
   }
 > = {
   hu: {
+    authorName: 'Gyarmati Péter',
     tagline: 'Játékokat készítek, és megosztom, amit tanulok.',
     description:
       'Gyarmati Péter videói, cikkei és projektjei a játékfejlesztésről: amin dolgozom, amit tanulok, és a kísérletek, amelyek közben születnek.',
@@ -51,6 +54,7 @@ export const siteDefaults: Record<
     ],
   },
   en: {
+    authorName: 'Peter Gyarmati',
     tagline: 'I make games and share what I learn along the way.',
     description:
       "Videos, articles and projects about game development by Peter Gyarmati: what I'm working on, what I'm learning and the experiments along the way.",
