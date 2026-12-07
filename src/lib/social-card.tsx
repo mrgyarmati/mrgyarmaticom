@@ -17,26 +17,25 @@ const red = '#e63946'
 const ink = '#f6efe2'
 const eyebrowColor = '#f0b79a'
 
-const asset = (path: string) => readFile(join(process.cwd(), path))
+// Literal paths, so the deployment's file tracing bundles these files with the function.
+const cwd = process.cwd()
 
 // Read once per server instance. Static TTFs: next/og cannot use variable fonts or WOFF2.
 type Fonts = NonNullable<ConstructorParameters<typeof ImageResponse>[1]>['fonts']
 let fonts: Promise<Fonts> | undefined
 const loadFonts = () =>
   (fonts ??= Promise.all([
-    asset('src/assets/og/Inter-Medium.ttf'),
-    asset('src/assets/og/Inter-Bold.ttf'),
-    asset('src/assets/og/Rajdhani-Bold.ttf'),
+    readFile(join(cwd, 'src/assets/og/Inter-Medium.ttf')),
+    readFile(join(cwd, 'src/assets/og/Inter-Bold.ttf')),
+    readFile(join(cwd, 'src/assets/og/Rajdhani-Bold.ttf')),
   ]).then(([medium, bold, rajdhani]) => [
     { name: 'Inter', data: medium, weight: 500 as const, style: 'normal' as const },
     { name: 'Inter', data: bold, weight: 700 as const, style: 'normal' as const },
     { name: 'Rajdhani', data: rajdhani, weight: 700 as const, style: 'normal' as const },
   ]))
 
-const dataUri = (path: string) =>
-  asset(path)
-    .then((data) => `data:image/png;base64,${data.toString('base64')}`)
-    .catch(() => null)
+const dataUri = (file: Promise<Buffer>) =>
+  file.then((data) => `data:image/png;base64,${data.toString('base64')}`).catch(() => null)
 
 /** Fetch a picture as a data URI; any failure just means a card without it. */
 export async function loadPicture(url: string | undefined): Promise<string | null> {
@@ -75,8 +74,8 @@ export async function socialCard({
 }) {
   const [fontList, avatar, mascotImage] = await Promise.all([
     loadFonts(),
-    dataUri('public/avatar.png'),
-    mascot ? dataUri('public/mrgyarmati-mascot-transparent.png') : null,
+    dataUri(readFile(join(cwd, 'public/avatar.png'))),
+    mascot ? dataUri(readFile(join(cwd, 'public/mrgyarmati-mascot-transparent.png'))) : null,
   ])
 
   return new ImageResponse(
