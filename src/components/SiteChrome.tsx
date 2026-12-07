@@ -6,7 +6,7 @@ import { getDictionary } from '@/i18n/dictionaries'
 import { siteDefaults } from '@/i18n/site-defaults'
 import { legalPath, legalSlugs } from '@/legal'
 import { needsConsent } from '@/lib/analytics'
-import { getNavigation, getSiteSettings } from '@/lib/queries'
+import { getNavigation, getSiteSettings, getTranslatedPaths } from '@/lib/queries'
 
 import { CookieSettingsButton } from './ConsentBanner'
 import { Icon } from './Icons'
@@ -44,7 +44,11 @@ const iconButton =
   'size-8 place-items-center rounded-md text-secondary transition-colors hover:text-ink'
 
 export async function SiteHeader({ locale }: { locale: Locale }) {
-  const [settings, nav] = await Promise.all([getSiteSettings(locale), getNavigation(locale)])
+  const [settings, nav, translated] = await Promise.all([
+    getSiteSettings(locale),
+    getNavigation(locale),
+    getTranslatedPaths(),
+  ])
   const dict = getDictionary(locale)
   const links = nav.header
   const github = settings.socials?.find((s) => s.platform === 'github')?.url
@@ -100,7 +104,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
               </a>
             )}
             <ThemeToggle />
-            <LanguageSwitch />
+            <LanguageSwitch translated={translated} />
           </div>
         </nav>
       </div>

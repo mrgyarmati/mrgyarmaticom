@@ -7,17 +7,22 @@ import { Mascot } from '@/components/Mascot'
 import { MediaImage } from '@/components/MediaImage'
 import { NewsletterForm } from '@/components/NewsletterForm'
 import { ArrowLink, ButtonLink, Chip } from '@/components/ui'
-import { localePath, toLocale } from '@/i18n/config'
+import { htmlLang, localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { parseHighlight, populated } from '@/lib/content'
 import { serverUrl } from '@/lib/preview'
 import { countProjectPosts, getCategories, getPosts, getSiteSettings, getTags } from '@/lib/queries'
-import { alternates, jsonLd } from '@/lib/seo'
+import { absoluteUrl, jsonLd, pageMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { alternates: alternates(toLocale((await params).locale), '/') }
+  const locale = toLocale((await params).locale)
+  const settings = await getSiteSettings(locale)
+  const title = `${settings.siteName} — ${settings.tagline || settings.authorName}`
+  const metadata = pageMetadata({ locale, title, description: settings.description, path: '/' })
+  // The layout's title template would add the site name a second time.
+  return { ...metadata, title: { absolute: title } }
 }
 
 export default async function HomePage({ params }: Props) {
@@ -35,18 +40,47 @@ export default async function HomePage({ params }: Props) {
   const featured = populated(home.featuredProject)
   const featuredDevlogs = featured ? await countProjectPosts(featured.id) : 0
 
-  const person = {
+  // Who is behind the site, for search engines and AI tools: the person, the brand and the site.
+  const sameAs = (settings.socials ?? []).map((s) => s.url)
+  const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: settings.authorName,
-    url: serverUrl,
-    jobTitle: dict.home.jobTitle,
-    sameAs: (settings.socials ?? []).map((s) => s.url),
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${serverUrl}/#person`,
+        name: settings.authorName,
+        url: serverUrl,
+        image: absoluteUrl('/avatar.png'),
+        jobTitle: dict.home.jobTitle,
+        sameAs,
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${serverUrl}/#organization`,
+        name: settings.siteName,
+        url: serverUrl,
+        logo: absoluteUrl('/mrgyarmati-mascot-transparent.png'),
+        founder: { '@id': `${serverUrl}/#person` },
+        sameAs,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${serverUrl}/#website`,
+        name: settings.siteName,
+        url: absoluteUrl(localePath(locale, '/')),
+        description: settings.description ?? undefined,
+        inLanguage: htmlLang[locale],
+        publisher: { '@id': `${serverUrl}/#organization` },
+      },
+    ],
   }
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(person) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
+      />
 
       {/* Hero */}
       <section className="wrap grid items-center gap-12 py-14 md:py-24 lg:grid-cols-[minmax(0,640px)_1fr] lg:gap-[72px]">

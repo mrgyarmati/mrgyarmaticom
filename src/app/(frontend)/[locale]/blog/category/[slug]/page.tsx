@@ -26,8 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     locale,
     title: category.name,
-    description:
-      category.description ?? getDictionary(locale).blog.categoryDescription(category.name),
+    // The editor's description is usually one short line: search engines want a little more.
+    description: category.description
+      ? `${category.description} ${getDictionary(locale).blog.categoryMore(category.name)}`
+      : getDictionary(locale).blog.categoryDescription(category.name),
     path: await localizedPaths('categories', category, '/blog/category'),
   })
 }
